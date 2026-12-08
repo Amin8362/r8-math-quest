@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/audio/wav_synth.dart';
 import '../../core/math/question_generator.dart';
 import '../../core/models/game_session.dart';

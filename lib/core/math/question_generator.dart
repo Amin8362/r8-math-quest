@@ -5,378 +5,445 @@ import 'question_bank.dart';
 
 class QuestionGenerator {
   final Random _rng;
+  final Set<String> _usedKeys = <String>{};
 
   QuestionGenerator({int? seed}) : _rng = Random(seed);
 
+  void resetSessionHistory() {
+    _usedKeys.clear();
+  }
+
+  static String normalizeAnswer(String input) {
+    return input
+        .trim()
+        .replaceAll('۰', '0')
+        .replaceAll('۱', '1')
+        .replaceAll('۲', '2')
+        .replaceAll('۳', '3')
+        .replaceAll('۴', '4')
+        .replaceAll('۵', '5')
+        .replaceAll('۶', '6')
+        .replaceAll('۷', '7')
+        .replaceAll('۸', '8')
+        .replaceAll('۹', '9')
+        .replaceAll('×', '*')
+        .replaceAll('x', '*')
+        .replaceAll('X', '*')
+        .replaceAll('÷', '/')
+        .replaceAll(' ', '')
+        .toLowerCase();
+  }
+
+  /// تولید یک مسئله از استخر تا ۵۰۰ مسئله‌ای هر مقطع بدون تکرار
   MathQuestion generate({
     required int grade,
     MathTopic? topic,
     int difficulty = 1,
+    int stageNumber = 1,
+    int episodeIndex = 1,
   }) {
-    final bankCandidates =
-        QuestionBank.forGrade(grade: grade, topic: topic);
+    final gradeInfo = GradeLevel.fromGrade(grade);
+    final topics = gradeInfo.topics;
 
-    // در حدود 65 درصد مواقع از نمونه سوال‌های بانک و در بقیه از تولید الگوریتمی استفاده می‌شود
-    if (bankCandidates.isNotEmpty && _rng.nextDouble() < 0.65) {
-      final entry = bankCandidates[_rng.nextInt(bankCandidates.length)];
-      return entry.toMathQuestion('bank_${grade}_${_rng.nextInt(1 << 30)}');
+    // تلاش برای ساخت/انتخاب مسئله غیرتکراری از استخر تا ۵۰۰تایی هر مقطع
+    for (int attempt = 0; attempt < 500; attempt++) {
+      final selectedTopic =
+          topic ?? topics[(attempt + stageNumber + episodeIndex) % topics.length];
+      final candidate = _buildCandidate(
+        grade: grade,
+        topic: selectedTopic,
+        difficulty: difficulty,
+        stageNumber: stageNumber,
+        episodeIndex: episodeIndex,
+        variantIndex: attempt,
+      );
+      final sig = '${grade}_${selectedTopic.name}_${candidate.prompt}';
+      if (!_usedKeys.contains(sig)) {
+        _usedKeys.add(sig);
+        return candidate;
+      }
     }
 
-    final gradeInfo = GradeLevel.fromGrade(grade);
-    final selectedTopic =
-        topic ?? gradeInfo.topics[_rng.nextInt(gradeInfo.topics.length)];
+    // اگر کل استخر ۵۰۰تایی در یک نشست مصرف شد، چرخه را تازه می‌کنیم
+    _usedKeys.clear();
+    final fallbackTopic = topic ?? topics.first;
+    final fallback = _buildCandidate(
+      grade: grade,
+      topic: fallbackTopic,
+      difficulty: difficulty,
+      stageNumber: stageNumber,
+      episodeIndex: episodeIndex,
+      variantIndex: 1,
+    );
+    _usedKeys.add('${grade}_${fallbackTopic.name}_${fallback.prompt}');
+    return fallback;
+  }
 
-    switch (selectedTopic) {
-      case MathTopic.multiplicationTable:
-        return _generateMultiplication(grade: grade, difficulty: difficulty);
+  MathQuestion _buildCandidate({
+    required int grade,
+    required MathTopic topic,
+    required int difficulty,
+    required int stageNumber,
+    required int episodeIndex,
+    required int variantIndex,
+  }) {
+    final storyArc = _storyPrefix(
+      grade: grade,
+      stageNumber: stageNumber,
+      episodeIndex: episodeIndex,
+    );
+
+    // در برخی گام‌ها از بانک نمونه سوال واقعی استفاده می‌شود و در بقیه از الگوهای متنوع
+    final bankItems = QuestionBank.forGrade(grade: grade, topic: topic);
+    if (bankItems.isNotEmpty && variantIndex % 3 == 0) {
+      final base = bankItems[(stageNumber + episodeIndex + variantIndex) %
+          bankItems.length];
+      final enrichedPrompt = '$storyArc\n${base.prompt}';
+      return base.toMathQuestion(
+        'q_${grade}_${stageNumber}_${episodeIndex}_$variantIndex',
+        customPrompt: enrichedPrompt,
+      );
+    }
+
+    switch (topic) {
       case MathTopic.additionSubtraction:
-        return _generateAdditionSubtraction(grade: grade, difficulty: difficulty);
+        return _makeAddSub(
+          grade: grade,
+          difficulty: difficulty,
+          storyArc: storyArc,
+          variant: variantIndex,
+        );
+      case MathTopic.multiplicationTable:
+        return _makeMul(
+          grade: grade,
+          difficulty: difficulty,
+          storyArc: storyArc,
+          variant: variantIndex,
+        );
       case MathTopic.divisibilityParity:
-        return _generateDivisibilityOrParity(grade: grade, difficulty: difficulty);
+        return _makeDivParity(
+          grade: grade,
+          difficulty: difficulty,
+          storyArc: storyArc,
+          variant: variantIndex,
+        );
       case MathTopic.perimeterArea:
-        return _generatePerimeterOrArea(grade: grade, difficulty: difficulty);
+        return _makeGeo(
+          grade: grade,
+          difficulty: difficulty,
+          storyArc: storyArc,
+          variant: variantIndex,
+        );
       case MathTopic.integers:
-        return _generateIntegers(grade: grade, difficulty: difficulty);
+        return _makeIntegers(
+          grade: grade,
+          difficulty: difficulty,
+          storyArc: storyArc,
+          variant: variantIndex,
+        );
       case MathTopic.powersRoots:
-        return _generatePowersRoots(grade: grade, difficulty: difficulty);
+        return _makePowerRoot(
+          grade: grade,
+          difficulty: difficulty,
+          storyArc: storyArc,
+          variant: variantIndex,
+        );
       case MathTopic.algebraicExpressions:
-        return _generateAlgebraicExpression(grade: grade, difficulty: difficulty);
+        return _makeAlgebra(
+          grade: grade,
+          difficulty: difficulty,
+          storyArc: storyArc,
+          variant: variantIndex,
+        );
       case MathTopic.linearEquations:
-        return _generateLinearEquation(grade: grade, difficulty: difficulty);
+        return _makeLinearEq(
+          grade: grade,
+          difficulty: difficulty,
+          storyArc: storyArc,
+          variant: variantIndex,
+        );
       case MathTopic.coordinateLine:
-        return _generateCoordinateSlopeOrValue(grade: grade, difficulty: difficulty);
+        return _makeCoord(
+          grade: grade,
+          difficulty: difficulty,
+          storyArc: storyArc,
+          variant: variantIndex,
+        );
     }
   }
 
-  MathQuestion _generateAdditionSubtraction({
+  /// روایت پیوسته هر مرحله (۱۰ قسمت به هم‌پیوسته در هر مرحله، تا ۲۰ مرحله)
+  String _storyPrefix({
+    required int grade,
+    required int stageNumber,
+    required int episodeIndex,
+  }) {
+    final safeStage = stageNumber.clamp(1, 20);
+    final safeEp = episodeIndex.clamp(1, 10);
+
+    final heroNames = [
+      'علی و خواهرش',
+      'سارا در برج ساعت',
+      'کیان در کارگاه پل‌سازی',
+      'باران در رصدخانه',
+      'آرش در دره آینه‌ها',
+    ];
+    final hero = heroNames[(safeStage + grade) % heroNames.length];
+
+    final arcTitles = [
+      'ماجرای شروع حرکت و باز کردن مسیر',
+      'ملاقات با مانع اول و تقسیم وسایل',
+      'عبور از گذرگاه شمارش و الگوها',
+      'حل معمای قفل میانی مسیر',
+      'رسیدن به نقطه عطف داستان',
+      'پاسخ به چالش نگهبان مسیر',
+      'آماده‌سازی برای بخش پایانی مرحله',
+      'عبور از آخرین پل چوبی',
+      'کشف رمز دروازه خروج',
+      'تکمیل ماموریت مرحله و حرکت به مرحله بعد',
+    ];
+    return 'مرحله $safeStage از ۲۰ | قسمت $safeEp از ۱۰ ($hero — ${arcTitles[safeEp - 1]}):';
+  }
+
+  MathQuestion _makeAddSub({
     required int grade,
     required int difficulty,
+    required String storyArc,
+    required int variant,
   }) {
-    final maxVal = grade <= 3 ? 40 + difficulty * 15 : 90 + difficulty * 20;
-    final a = 12 + _rng.nextInt(maxVal - 12);
-    final b = 5 + _rng.nextInt(min(a, 50));
-    final isSub = _rng.nextBool();
+    final a = 10 + ((variant * 7 + difficulty * 11) % 85);
+    final b = 2 + ((variant * 5 + difficulty * 3) % max(3, a - 1));
+    final isSub = variant.isEven;
     final ans = isSub ? (a - b) : (a + b);
     final op = isSub ? '-' : '+';
 
-    final distractors = <String>{
-      '${ans + 10}',
-      '${max(0, ans - 10)}',
-      '${ans + 2}',
-      '${max(0, ans - 2)}',
-    }..remove('$ans');
+    final narrative = isSub
+        ? '$storyArc در ابتدای این قدم $a امتیاز/مورد داریم و $b مورد مصرف می‌شود؛ باقی‌مانده چقدر است؟'
+        : '$storyArc ابتدا $a واحد ذخیره داریم و $b واحد دیگر اضافه می‌شود؛ جمع کل چیست؟';
 
     return MathQuestion(
-      id: 'addsub_${_rng.nextInt(1 << 30)}',
+      id: 'addsub_$variant',
       grade: grade,
       topic: MathTopic.additionSubtraction,
-      prompt: '$a $op $b = ?',
+      prompt: '$narrative\n$a $op $b = ?',
       correctAnswer: '$ans',
-      choices: _buildChoices('$ans', distractors),
+      choices: _fourChoices('$ans', ['${ans + 1}', '${ans - 1}', '${ans + 3}']),
       stepHint: isSub
-          ? 'ابتدا دهگان را کم کن و بعد یکان را از باقیمانده کم کن.'
-          : 'ابتدا دهگان‌ها را با هم جمع کن و سپس یکان‌ها را اضافه کن.',
+          ? 'از $a مقدار $b را کم کن: $a - $b = $ans.'
+          : 'مقدار $a و $b را با هم جمع کن: $a + $b = $ans.',
       difficulty: difficulty,
     );
   }
 
-  MathQuestion _generateDivisibilityOrParity({
+  MathQuestion _makeMul({
     required int grade,
     required int difficulty,
+    required String storyArc,
+    required int variant,
   }) {
-    final askDivisor = grade >= 4 && _rng.nextBool();
-    if (askDivisor) {
-      final divisor = [2, 3, 5, 9][_rng.nextInt(grade >= 5 ? 4 : 3)];
-      final quotient = 3 + _rng.nextInt(10 + difficulty * 2);
-      final dividend = divisor * quotient;
-      final distractors = <String>{
-        '$quotient',
-        '${quotient + 1}',
-        '${dividend + divisor}',
-        '${max(1, dividend - 1)}',
-      }..remove('$dividend');
-
-      return MathQuestion(
-        id: 'div_${_rng.nextInt(1 << 30)}',
-        grade: grade,
-        topic: MathTopic.divisibilityParity,
-        prompt: '$dividend ÷ $divisor = ?',
-        correctAnswer: '$quotient',
-        choices: _buildChoices('$quotient', distractors),
-        stepHint: 'ببین $divisor در چند ضرب شود تا به $dividend برسی.',
-        difficulty: difficulty,
-      );
-    }
-
-    final n = 10 + _rng.nextInt(80);
-    final ans = n.isEven ? 'زوج' : 'فرد';
+    final a = 2 + ((variant + difficulty) % 10);
+    final b = 2 + ((variant * 3) % 9);
+    final ans = a * b;
     return MathQuestion(
-      id: 'par_${_rng.nextInt(1 << 30)}',
-      grade: grade,
-      topic: MathTopic.divisibilityParity,
-      prompt: 'عدد $n زوج است یا فرد؟',
-      correctAnswer: ans,
-      choices: ['زوج', 'فرد', 'مضرب ۱۰', 'بخش‌پذیر بر ۵'],
-      stepHint:
-          'به رقم یکان عدد ($n) نگاه کن؛ رقم‌های ۰، ۲، ۴، ۶ و ۸ زوج هستند.',
-      difficulty: difficulty,
-    );
-  }
-
-  MathQuestion _generatePerimeterOrArea({
-    required int grade,
-    required int difficulty,
-  }) {
-    final w = 3 + _rng.nextInt(7 + difficulty);
-    final h = 2 + _rng.nextInt(6 + difficulty);
-    final calcArea = _rng.nextBool();
-    final ans = calcArea ? (w * h) : (2 * (w + h));
-
-    final distractors = <String>{
-      '${w * h}',
-      '${2 * (w + h)}',
-      '${w + h}',
-      '${ans + 4}',
-    }..remove('$ans');
-
-    return MathQuestion(
-      id: 'geo_${_rng.nextInt(1 << 30)}',
-      grade: grade,
-      topic: MathTopic.perimeterArea,
-      prompt: calcArea
-          ? 'مساحت مستطیل با طول $w و عرض $h = ?'
-          : 'محیط مستطیل با طول $w و عرض $h = ?',
-      correctAnswer: '$ans',
-      choices: _buildChoices('$ans', distractors),
-      stepHint: calcArea
-          ? 'مساحت مستطیل برابر است با: طول × عرض ($w × $h)'
-          : 'محیط مستطیل برابر است با: (طول + عرض) × ۲',
-      difficulty: difficulty,
-    );
-  }
-
-  MathQuestion _generateMultiplication({
-    required int grade,
-    required int difficulty,
-  }) {
-    final maxFactor = grade <= 3 ? 8 : (grade <= 4 ? 10 : 12);
-    final a = 2 + _rng.nextInt(maxFactor - 1);
-    final b = 2 + _rng.nextInt(maxFactor - 1);
-    final answer = a * b;
-
-    final distractors = <String>{
-      '${(a + 1) * b}',
-      '${a * (b + 1)}',
-      '${max(2, (a - 1) * b)}',
-      '${a + b}',
-    }..remove('$answer');
-
-    return MathQuestion(
-      id: 'mul_${_rng.nextInt(1 << 30)}',
+      id: 'mul_$variant',
       grade: grade,
       topic: MathTopic.multiplicationTable,
-      prompt: '$a × $b = ?',
-      correctAnswer: '$answer',
-      choices: _buildChoices('$answer', distractors),
-      stepHint:
-          '$a را $b بار با هم جمع کن (یا از حاصل $a × ${b - 1} شروع کن).',
+      prompt:
+          '$storyArc در هر $a ردیف، $b نشانه‌گذار قرار دارد؛ کل آن‌ها چند تاست؟\n$a × $b = ?',
+      correctAnswer: '$ans',
+      choices:
+          _fourChoices('$ans', ['${ans + a}', '${max(1, ans - b)}', '${a + b}']),
+      stepHint: '$a را $b بار جمع کن یا ضرب کن: $a × $b = $ans.',
       difficulty: difficulty,
     );
   }
 
-  MathQuestion _generateIntegers({
+  MathQuestion _makeDivParity({
     required int grade,
     required int difficulty,
+    required String storyArc,
+    required int variant,
   }) {
-    final bound = grade <= 6 ? 12 : 20;
-    int randNonZero() {
-      final v = _rng.nextInt(bound) + 1;
-      return _rng.nextBool() ? v : -v;
-    }
-
-    final a = randNonZero();
-    final b = randNonZero();
-    final isSub = _rng.nextBool();
-    final result = isSub ? (a - b) : (a + b);
-    final op = isSub ? '-' : '+';
-
-    final distractors = <String>{
-      '${a + b}',
-      '${a - b}',
-      '${-result}',
-      '${result + 2}',
-    }..remove('$result');
-
+    final divisor = 2 + (variant % 7);
+    final quotient = 2 + ((variant + difficulty) % 11);
+    final dividend = divisor * quotient;
     return MathQuestion(
-      id: 'int_${_rng.nextInt(1 << 30)}',
+      id: 'div_$variant',
+      grade: grade,
+      topic: MathTopic.divisibilityParity,
+      prompt:
+          '$storyArc $dividend واحد بین $divisor بخش مساوی تقسیم می‌شود؛ سهم هر بخش چیست؟\n$dividend ÷ $divisor = ?',
+      correctAnswer: '$quotient',
+      choices: _fourChoices(
+        '$quotient',
+        ['${quotient + 1}', '${max(1, quotient - 1)}', '${quotient + 2}'],
+      ),
+      stepHint: '$dividend را بر $divisor تقسیم کن: $quotient.',
+      difficulty: difficulty,
+    );
+  }
+
+  MathQuestion _makeGeo({
+    required int grade,
+    required int difficulty,
+    required String storyArc,
+    required int variant,
+  }) {
+    final w = 3 + (variant % 9);
+    final h = 2 + ((variant + 1) % 7);
+    final isArea = variant.isEven;
+    final ans = isArea ? (w * h) : (2 * (w + h));
+    final label = isArea ? 'مساحت مستطیل' : 'محیط مستطیل';
+    final formula = isArea ? '$w × $h' : '2 × ($w + $h)';
+    return MathQuestion(
+      id: 'geo_$variant',
+      grade: grade,
+      topic: MathTopic.perimeterArea,
+      prompt: '$storyArc برای ساخت قطعه زمین با طول $w و عرض $h، $label چقدر است؟',
+      correctAnswer: '$ans',
+      choices: _fourChoices('$ans', ['${ans + 2}', '${max(1, ans - 2)}', '${w + h}']),
+      stepHint: 'فرمول را حساب کن ($formula) -> $ans.',
+      difficulty: difficulty,
+    );
+  }
+
+  MathQuestion _makeIntegers({
+    required int grade,
+    required int difficulty,
+    required String storyArc,
+    required int variant,
+  }) {
+    final a = -15 + (variant % 25);
+    final b = -10 + ((variant * 2) % 18);
+    final ans = a + b;
+    return MathQuestion(
+      id: 'int_$variant',
       grade: grade,
       topic: MathTopic.integers,
-      prompt: '$a $op ($b) = ?',
-      correctAnswer: '$result',
-      choices: _buildChoices('$result', distractors),
-      stepHint: isSub
-          ? 'قرینه عدد دوم را با عدد اول جمع کن: $a + (${-b})'
-          : 'هم‌علامت‌ها را جمع کن و علامت مشترک را بگذار.',
+      prompt: '$storyArc دمای/مقدار اولیه $a است و با تغییر ($b) به کجا می‌رسد؟\n$a + ($b) = ?',
+      correctAnswer: '$ans',
+      choices: _fourChoices('$ans', ['${-ans}', '${ans + 3}', '${ans - 3}']),
+      stepHint: 'علامت‌ها و قدر مطلق‌ها را بررسی کن: $a + ($b) = $ans.',
       difficulty: difficulty,
     );
   }
 
-  MathQuestion _generatePowersRoots({
+  MathQuestion _makePowerRoot({
     required int grade,
     required int difficulty,
+    required String storyArc,
+    required int variant,
   }) {
-    final useRoot = grade >= 8 && _rng.nextBool();
-    if (useRoot) {
-      final root = 2 + _rng.nextInt(11);
-      final square = root * root;
-      final distractors = <String>{
-        '${root + 1}',
-        '${max(1, root - 1)}',
-        '${square ~/ 2}',
-        '${root * 2}',
-      }..remove('$root');
-
+    if (grade >= 8 && variant.isOdd) {
+      final r = 2 + (variant % 12);
+      final sq = r * r;
       return MathQuestion(
-        id: 'rt_${_rng.nextInt(1 << 30)}',
+        id: 'rt_$variant',
         grade: grade,
         topic: MathTopic.powersRoots,
-        prompt: '√$square = ?',
-        correctAnswer: '$root',
-        choices: _buildChoices('$root', distractors),
-        stepHint: 'چه عددی به توان ۲ برسد برابر $square می‌شود؟',
+        prompt: '$storyArc برای باز کردن قفل عددی، ریشه دوم $sq را بیاب:\n√$sq = ?',
+        correctAnswer: '$r',
+        choices: _fourChoices('$r', ['${r + 1}', '${max(1, r - 1)}', '${r * 2}']),
+        stepHint: 'چه عددی به توان ۲ برسد $sq می‌شود؟ $r.',
         difficulty: difficulty,
       );
     }
-
-    final base = 2 + _rng.nextInt(grade <= 7 ? 5 : 8);
-    final exp = (grade <= 6 || difficulty == 1) ? 2 : (2 + _rng.nextInt(2));
-    int ans = 1;
-    for (int i = 0; i < exp; i++) {
-      ans *= base;
-    }
-
-    final distractors = <String>{
-      '${base * exp}',
-      '${ans + base}',
-      '${max(1, ans - base)}',
-      '${base * base}',
-    }..remove('$ans');
-
+    final base = 2 + (variant % 5);
+    final exp = 2 + (variant % 2);
+    final ans = pow(base, exp).toInt();
     return MathQuestion(
-      id: 'pw_${_rng.nextInt(1 << 30)}',
+      id: 'pw_$variant',
       grade: grade,
       topic: MathTopic.powersRoots,
-      prompt: '$base^$exp = ?',
+      prompt: '$storyArc توان پله در این بخش $base به توان $exp است؛ مقدارش چیست؟\n$base^$exp = ?',
       correctAnswer: '$ans',
-      choices: _buildChoices('$ans', distractors),
-      stepHint: '$base را $exp بار در خودش ضرب کن.',
+      choices: _fourChoices('$ans', ['${base * exp}', '${ans + 2}', '${max(1, ans - 2)}']),
+      stepHint: '$base را $exp بار در خودش ضرب کن: $ans.',
       difficulty: difficulty,
     );
   }
 
-  MathQuestion _generateAlgebraicExpression({
+  MathQuestion _makeAlgebra({
     required int grade,
     required int difficulty,
+    required String storyArc,
+    required int variant,
   }) {
-    final c1 = 2 + _rng.nextInt(7);
-    final c2 = 1 + _rng.nextInt(7);
-    final sub = _rng.nextBool() && c1 > c2;
-    final sum = sub ? (c1 - c2) : (c1 + c2);
-    final op = sub ? '-' : '+';
-
-    final distractors = <String>{
-      '${c1 + c2}x',
-      '${(c1 - c2).abs()}x',
-      '${sum}x²',
-      '${sum + 1}x',
-    }..remove('${sum}x');
-
+    final c1 = 2 + (variant % 7);
+    final c2 = 1 + ((variant + 2) % 6);
+    final sum = c1 + c2;
     return MathQuestion(
-      id: 'alg_${_rng.nextInt(1 << 30)}',
+      id: 'alg_$variant',
       grade: grade,
       topic: MathTopic.algebraicExpressions,
-      prompt: '${c1}x $op ${c2}x = ?',
+      prompt: '$storyArc عبارت رمز را ساده کن تا مسیر باز شود:\n${c1}x + ${c2}x = ?',
       correctAnswer: '${sum}x',
-      choices: _buildChoices('${sum}x', distractors),
-      stepHint: 'ضریب‌های جمله متشابه x را با هم ترکیب کن.',
+      choices: _fourChoices('${sum}x', ['${sum + 1}x', '${max(1, sum - 1)}x', '${sum}x²']),
+      stepHint: 'ضریب‌های x را جمع کن: ($c1 + $c2)x = ${sum}x.',
       difficulty: difficulty,
     );
   }
 
-  MathQuestion _generateLinearEquation({
+  MathQuestion _makeLinearEq({
     required int grade,
     required int difficulty,
+    required String storyArc,
+    required int variant,
   }) {
-    final a = 2 + _rng.nextInt(5);
-    final x = 1 + _rng.nextInt(9);
-    final b = 1 + _rng.nextInt(12);
+    final a = 2 + (variant % 4);
+    final x = 1 + ((variant + 1) % 9);
+    final b = 1 + (variant % 8);
     final rhs = a * x + b;
-
-    final distractors = <String>{
-      '${x + 1}',
-      '${max(1, x - 1)}',
-      '${rhs - b}',
-      '${(rhs + b) ~/ a}',
-    }..remove('$x');
-
     return MathQuestion(
-      id: 'eq_${_rng.nextInt(1 << 30)}',
+      id: 'eq_$variant',
       grade: grade,
       topic: MathTopic.linearEquations,
-      prompt: '${a}x + $b = $rhs   ⇒   x = ?',
+      prompt: '$storyArc برای تعادل ترازو مقدار x را پیدا کن:\n${a}x + $b = $rhs -> x = ?',
       correctAnswer: '$x',
-      choices: _buildChoices('$x', distractors),
-      stepHint: 'ابتدا $b را از دو طرف کم کن، سپس حاصل را بر $a تقسیم کن.',
+      choices: _fourChoices('$x', ['${x + 1}', '${max(1, x - 1)}', '${x + 2}']),
+      stepHint: 'ابتدا $b را از دو طرف کم کن و سپس بر $a تقسیم کن: x = $x.',
       difficulty: difficulty,
     );
   }
 
-  MathQuestion _generateCoordinateSlopeOrValue({
+  MathQuestion _makeCoord({
     required int grade,
     required int difficulty,
+    required String storyArc,
+    required int variant,
   }) {
-    final m = 1 + _rng.nextInt(4);
-    final b = _rng.nextInt(6);
-    final x = 1 + _rng.nextInt(5);
+    final m = 1 + (variant % 4);
+    final b = variant % 5;
+    final x = 1 + ((variant + 1) % 5);
     final y = m * x + b;
-
-    final distractors = <String>{
-      '${m * x}',
-      '${y + m}',
-      '${max(0, y - b)}',
-      '${m + b + x}',
-    }..remove('$y');
-
-    final lineExpr = b == 0 ? 'y = ${m}x' : 'y = ${m}x + $b';
-
     return MathQuestion(
-      id: 'crd_${_rng.nextInt(1 << 30)}',
+      id: 'crd_$variant',
       grade: grade,
       topic: MathTopic.coordinateLine,
-      prompt: '$lineExpr   (x = $x)   ⇒   y = ?',
+      prompt: '$storyArc با ضابطه y = ${m}x + $b و x = $x مقدار y را بیاب:\ny = ?',
       correctAnswer: '$y',
-      choices: _buildChoices('$y', distractors),
-      stepHint: 'مقدار x = $x را در ضابطه خط جای‌گذاری کن تا y به‌دست آید.',
+      choices: _fourChoices('$y', ['${y + 1}', '${max(0, y - 1)}', '${y + m}']),
+      stepHint: 'x = $x را در ضابطه قرار بده: $m($x) + $b = $y.',
       difficulty: difficulty,
     );
   }
 
-  List<String> _buildChoices(String correct, Set<String> distractors) {
-    final pool = <String>[correct];
-    for (final d in distractors) {
-      if (pool.length < 4 && d != correct) {
-        pool.add(d);
+  List<String> _fourChoices(String correct, List<String> candidates) {
+    final out = <String>[correct];
+    for (final c in candidates) {
+      if (out.length < 4 && c != correct && !out.contains(c)) {
+        out.add(c);
       }
     }
-    var fallback = 1;
-    while (pool.length < 4) {
-      final candidate = '$fallback';
-      if (!pool.contains(candidate) && candidate != correct) {
-        pool.add(candidate);
+    var n = 1;
+    while (out.length < 4) {
+      final extra = '${int.tryParse(correct) != null ? int.parse(correct) + n * 4 : 'گزینه $n'}';
+      if (extra != correct && !out.contains(extra)) {
+        out.add(extra);
       }
-      fallback++;
+      n++;
     }
-    pool.shuffle(_rng);
-    return pool;
+    out.shuffle(_rng);
+    return out;
   }
 }

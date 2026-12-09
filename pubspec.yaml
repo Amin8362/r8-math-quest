@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  material_ui:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:

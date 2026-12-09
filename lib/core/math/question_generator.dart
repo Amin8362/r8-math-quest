@@ -1,6 +1,7 @@
 import 'dart:math';
 import '../models/grade_level.dart';
 import '../models/math_question.dart';
+import 'question_bank.dart';
 
 class QuestionGenerator {
   final Random _rng;
@@ -12,13 +13,28 @@ class QuestionGenerator {
     MathTopic? topic,
     int difficulty = 1,
   }) {
+    final bankCandidates =
+        QuestionBank.forGrade(grade: grade, topic: topic);
+
+    // در حدود 65 درصد مواقع از نمونه سوال‌های بانک و در بقیه از تولید الگوریتمی استفاده می‌شود
+    if (bankCandidates.isNotEmpty && _rng.nextDouble() < 0.65) {
+      final entry = bankCandidates[_rng.nextInt(bankCandidates.length)];
+      return entry.toMathQuestion('bank_${grade}_${_rng.nextInt(1 << 30)}');
+    }
+
     final gradeInfo = GradeLevel.fromGrade(grade);
-    final selectedTopic = topic ??
-        gradeInfo.topics[_rng.nextInt(gradeInfo.topics.length)];
+    final selectedTopic =
+        topic ?? gradeInfo.topics[_rng.nextInt(gradeInfo.topics.length)];
 
     switch (selectedTopic) {
       case MathTopic.multiplicationTable:
         return _generateMultiplication(grade: grade, difficulty: difficulty);
+      case MathTopic.additionSubtraction:
+        return _generateAdditionSubtraction(grade: grade, difficulty: difficulty);
+      case MathTopic.divisibilityParity:
+        return _generateDivisibilityOrParity(grade: grade, difficulty: difficulty);
+      case MathTopic.perimeterArea:
+        return _generatePerimeterOrArea(grade: grade, difficulty: difficulty);
       case MathTopic.integers:
         return _generateIntegers(grade: grade, difficulty: difficulty);
       case MathTopic.powersRoots:
@@ -32,18 +48,126 @@ class QuestionGenerator {
     }
   }
 
+  MathQuestion _generateAdditionSubtraction({
+    required int grade,
+    required int difficulty,
+  }) {
+    final maxVal = grade <= 3 ? 40 + difficulty * 15 : 90 + difficulty * 20;
+    final a = 12 + _rng.nextInt(maxVal - 12);
+    final b = 5 + _rng.nextInt(min(a, 50));
+    final isSub = _rng.nextBool();
+    final ans = isSub ? (a - b) : (a + b);
+    final op = isSub ? '-' : '+';
+
+    final distractors = <String>{
+      '${ans + 10}',
+      '${max(0, ans - 10)}',
+      '${ans + 2}',
+      '${max(0, ans - 2)}',
+    }..remove('$ans');
+
+    return MathQuestion(
+      id: 'addsub_${_rng.nextInt(1 << 30)}',
+      grade: grade,
+      topic: MathTopic.additionSubtraction,
+      prompt: '$a $op $b = ?',
+      correctAnswer: '$ans',
+      choices: _buildChoices('$ans', distractors),
+      stepHint: isSub
+          ? 'ابتدا دهگان را کم کن و بعد یکان را از باقیمانده کم کن.'
+          : 'ابتدا دهگان‌ها را با هم جمع کن و سپس یکان‌ها را اضافه کن.',
+      difficulty: difficulty,
+    );
+  }
+
+  MathQuestion _generateDivisibilityOrParity({
+    required int grade,
+    required int difficulty,
+  }) {
+    final askDivisor = grade >= 4 && _rng.nextBool();
+    if (askDivisor) {
+      final divisor = [2, 3, 5, 9][_rng.nextInt(grade >= 5 ? 4 : 3)];
+      final quotient = 3 + _rng.nextInt(10 + difficulty * 2);
+      final dividend = divisor * quotient;
+      final distractors = <String>{
+        '$quotient',
+        '${quotient + 1}',
+        '${dividend + divisor}',
+        '${max(1, dividend - 1)}',
+      }..remove('$dividend');
+
+      return MathQuestion(
+        id: 'div_${_rng.nextInt(1 << 30)}',
+        grade: grade,
+        topic: MathTopic.divisibilityParity,
+        prompt: '$dividend ÷ $divisor = ?',
+        correctAnswer: '$quotient',
+        choices: _buildChoices('$quotient', distractors),
+        stepHint: 'ببین $divisor در چند ضرب شود تا به $dividend برسی.',
+        difficulty: difficulty,
+      );
+    }
+
+    final n = 10 + _rng.nextInt(80);
+    final ans = n.isEven ? 'زوج' : 'فرد';
+    return MathQuestion(
+      id: 'par_${_rng.nextInt(1 << 30)}',
+      grade: grade,
+      topic: MathTopic.divisibilityParity,
+      prompt: 'عدد $n زوج است یا فرد؟',
+      correctAnswer: ans,
+      choices: ['زوج', 'فرد', 'مضرب ۱۰', 'بخش‌پذیر بر ۵'],
+      stepHint:
+          'به رقم یکان عدد ($n) نگاه کن؛ رقم‌های ۰، ۲، ۴، ۶ و ۸ زوج هستند.',
+      difficulty: difficulty,
+    );
+  }
+
+  MathQuestion _generatePerimeterOrArea({
+    required int grade,
+    required int difficulty,
+  }) {
+    final w = 3 + _rng.nextInt(7 + difficulty);
+    final h = 2 + _rng.nextInt(6 + difficulty);
+    final calcArea = _rng.nextBool();
+    final ans = calcArea ? (w * h) : (2 * (w + h));
+
+    final distractors = <String>{
+      '${w * h}',
+      '${2 * (w + h)}',
+      '${w + h}',
+      '${ans + 4}',
+    }..remove('$ans');
+
+    return MathQuestion(
+      id: 'geo_${_rng.nextInt(1 << 30)}',
+      grade: grade,
+      topic: MathTopic.perimeterArea,
+      prompt: calcArea
+          ? 'مساحت مستطیل با طول $w و عرض $h = ?'
+          : 'محیط مستطیل با طول $w و عرض $h = ?',
+      correctAnswer: '$ans',
+      choices: _buildChoices('$ans', distractors),
+      stepHint: calcArea
+          ? 'مساحت مستطیل برابر است با: طول × عرض ($w × $h)'
+          : 'محیط مستطیل برابر است با: (طول + عرض) × ۲',
+      difficulty: difficulty,
+    );
+  }
+
   MathQuestion _generateMultiplication({
     required int grade,
     required int difficulty,
   }) {
-    final maxFactor = grade <= 4 ? 10 : 12;
+    final maxFactor = grade <= 3 ? 8 : (grade <= 4 ? 10 : 12);
     final a = 2 + _rng.nextInt(maxFactor - 1);
     final b = 2 + _rng.nextInt(maxFactor - 1);
     final answer = a * b;
 
     final distractors = <String>{
       '${(a + 1) * b}',
-      '${a * (b + 1)}', '${max(2, (a - 1) * b)}',
+      '${a * (b + 1)}',
+      '${max(2, (a - 1) * b)}',
       '${a + b}',
     }..remove('$answer');
 
@@ -54,7 +178,8 @@ class QuestionGenerator {
       prompt: '$a × $b = ?',
       correctAnswer: '$answer',
       choices: _buildChoices('$answer', distractors),
-      stepHint: '$a را $b بار با هم جمع کن (یا از حاصل $a × ${b - 1} شروع کن).',
+      stepHint:
+          '$a را $b بار با هم جمع کن (یا از حاصل $a × ${b - 1} شروع کن).',
       difficulty: difficulty,
     );
   }
@@ -79,13 +204,14 @@ class QuestionGenerator {
       '${a + b}',
       '${a - b}',
       '${-result}',
-      '${result + 2}', }..remove('$result');
+      '${result + 2}',
+    }..remove('$result');
 
     return MathQuestion(
       id: 'int_${_rng.nextInt(1 << 30)}',
       grade: grade,
       topic: MathTopic.integers,
-      prompt: '$a $op (${b < 0 ? '$b' : '$b'}) = ?',
+      prompt: '$a $op ($b) = ?',
       correctAnswer: '$result',
       choices: _buildChoices('$result', distractors),
       stepHint: isSub
@@ -101,12 +227,14 @@ class QuestionGenerator {
   }) {
     final useRoot = grade >= 8 && _rng.nextBool();
     if (useRoot) {
-      final root = 2 + _rng.nextInt(11); // 2..12
+      final root = 2 + _rng.nextInt(11);
       final square = root * root;
       final distractors = <String>{
         '${root + 1}',
-        '${max(1, root - 1)}', '${square ~/ 2}',
-        '${root * 2}', }..remove('$root');
+        '${max(1, root - 1)}',
+        '${square ~/ 2}',
+        '${root * 2}',
+      }..remove('$root');
 
       return MathQuestion(
         id: 'rt_${_rng.nextInt(1 << 30)}',
@@ -167,7 +295,7 @@ class QuestionGenerator {
       id: 'alg_${_rng.nextInt(1 << 30)}',
       grade: grade,
       topic: MathTopic.algebraicExpressions,
-      prompt: '${c1}x $op${c2}x = ?',
+      prompt: '${c1}x $op ${c2}x = ?',
       correctAnswer: '${sum}x',
       choices: _buildChoices('${sum}x', distractors),
       stepHint: 'ضریب‌های جمله متشابه x را با هم ترکیب کن.',
@@ -186,7 +314,8 @@ class QuestionGenerator {
 
     final distractors = <String>{
       '${x + 1}',
-      '${max(1, x - 1)}', '${rhs - b}',
+      '${max(1, x - 1)}',
+      '${rhs - b}',
       '${(rhs + b) ~/ a}',
     }..remove('$x');
 
@@ -194,7 +323,7 @@ class QuestionGenerator {
       id: 'eq_${_rng.nextInt(1 << 30)}',
       grade: grade,
       topic: MathTopic.linearEquations,
-      prompt: '${a}x + $b =$rhs   ⇒   x = ?',
+      prompt: '${a}x + $b = $rhs   ⇒   x = ?',
       correctAnswer: '$x',
       choices: _buildChoices('$x', distractors),
       stepHint: 'ابتدا $b را از دو طرف کم کن، سپس حاصل را بر $a تقسیم کن.',
@@ -218,16 +347,16 @@ class QuestionGenerator {
       '${m + b + x}',
     }..remove('$y');
 
-    final lineExpr = b == 0 ? 'y = ${m}x' : 'y = ${m}x +$b';
+    final lineExpr = b == 0 ? 'y = ${m}x' : 'y = ${m}x + $b';
 
     return MathQuestion(
       id: 'crd_${_rng.nextInt(1 << 30)}',
       grade: grade,
       topic: MathTopic.coordinateLine,
-      prompt: 'در خط $lineExpr برای x = $x مقدار y چند است؟',
+      prompt: '$lineExpr   (x = $x)   ⇒   y = ?',
       correctAnswer: '$y',
       choices: _buildChoices('$y', distractors),
-      stepHint: 'مقدار x = $x را در ضابطه خط جای‌گذاری کن.',
+      stepHint: 'مقدار x = $x را در ضابطه خط جای‌گذاری کن تا y به‌دست آید.',
       difficulty: difficulty,
     );
   }

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'core/theme/game_theme_tokens.dart';
 import 'ui/screens/home_screen.dart';
 

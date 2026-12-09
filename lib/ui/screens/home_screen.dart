@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../core/models/grade_level.dart';
 import '../../core/theme/game_theme_tokens.dart';
 import '../widgets/adaptive_button.dart';

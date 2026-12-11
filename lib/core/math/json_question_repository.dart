@@ -28,17 +28,16 @@ class JsonQuestionRepository {
   static Future<void> loadAll() async {
     final paths = <String>{};
 
-    // ۱) کشف خودکار: فهرست واقعی assetهای باندل‌شده
+    // ۱) کشف خودکار با API فعلی Flutter (loadFromBundle).
     try {
-      final bin = await rootBundle.load('AssetManifest.bin');
-      final manifest = AssetManifest.fromBytes(bin);
+      final manifest = await AssetManifest.loadFromBundle(rootBundle);
       for (final key in manifest.listKeys()) {
         if (key.startsWith('assets/questions/') && key.endsWith('.json')) {
           paths.add(key);
         }
       }
     } catch (_) {
-      // در پلتفرم‌هایی که manifest در دسترس نیست، به روش ۲ می‌رویم.
+      // اگر manifest در دسترس نبود، به روش ۲ می‌رویم.
     }
 
     // ۲) fallback: قرارداد نام‌گذاری استاندارد

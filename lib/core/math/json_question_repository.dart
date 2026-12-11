@@ -78,7 +78,7 @@ class JsonQuestionRepository {
   static List<JsonChapter> chaptersFor(int grade) =>
       List.unmodifiable(_chapters[grade] ?? const []);
 
-  // ─── پاک‌سازی بازگشتی کلید/مقدار (فاصله‌های اضافه خروجی PowerShell و…) ───
+  // ─── پاک‌سازی بازگشتی کلید/مقدار ───
   static dynamic _clean(dynamic node) {
     if (node is Map) {
       return node.map((k, v) => MapEntry(k.toString().trim(), _clean(v)));
@@ -134,7 +134,6 @@ class JsonQuestionRepository {
       ));
     }
 
-    // استخر پاسخ‌های تشریحی/کسری برای گزینه‌های انحرافیِ سؤالات تشریحی.
     final prosePool = <String>{};
     for (final r in raws) {
       if (r.type == 'short_answer' &&
@@ -194,7 +193,6 @@ class JsonQuestionRepository {
       accept = AnswerNormalizer.alternatives(r.answerRaw);
       if (accept.isEmpty) accept = [primary];
     } else {
-      // short_answer
       if (AnswerNormalizer.isPureNumber(r.answerRaw)) {
         final n = int.tryParse(AnswerNormalizer.normalize(r.answerRaw)) ?? 0;
         primary = AnswerNormalizer.toFa(n);
@@ -299,21 +297,33 @@ class JsonQuestionRepository {
       }
       return MathTopic.additionSubtraction;
     }
-    if (title.contains('توان') || title.contains('جذر')) {
+    if (title.contains('صحیح') || title.contains('حقیقی')) {
+      return MathTopic.integers;
+    }
+    if (title.contains('توان') ||
+        title.contains('جذر') ||
+        title.contains('ریشه')) {
       return MathTopic.powersRoots;
     }
-    if (title.contains('جبر') || title.contains('معادله')) {
-      return MathTopic.algebraicExpressions;
-    }
-    if (title.contains('بردار') || title.contains('مختصات')) {
+    if (title.contains('خط') ||
+        title.contains('بردار') ||
+        title.contains('مختصات')) {
       return MathTopic.coordinateLine;
+    }
+    if (title.contains('جبر') ||
+        title.contains('معادله') ||
+        (title.contains('گویا') && title.contains('عبارت'))) {
+      return MathTopic.algebraicExpressions;
     }
     if (title.contains('اول')) return MathTopic.divisibilityParity;
     if (title.contains('مثلث') ||
         title.contains('چندضلعی') ||
-        title.contains('حجم')) {
+        title.contains('حجم') ||
+        title.contains('هندسه') ||
+        title.contains('استدلال')) {
       return MathTopic.perimeterArea;
     }
+    if (title.contains('مجموعه')) return MathTopic.divisibilityParity;
     return MathTopic.integers;
   }
 
@@ -340,6 +350,19 @@ class JsonQuestionRepository {
         6: 'مثلث فیثاغورس دروازهٔ مثلث‌هاست؛ وتر و اضلاع را درست حساب کن تا دروازه گشوده شود.',
         7: 'آتشفشان توان‌ها با ریشه‌ها آرام می‌گیرد؛ توان و جذر درست را بگذار تا گدازه مهار شود.',
         8: 'رصدخانهٔ آمار داده‌های ستاره‌ها را جمع کرده؛ میانگین و احتمال درست را بگو تا رصد کامل شود.',
+      };
+      return stories[chapter] ?? 'ماجراجویی فصل را با حل مسئله‌ها پیش ببر.';
+    }
+    if (grade == 9) {
+      const stories = {
+        1: 'تالار مجموعه‌ها صندوق‌های عضویت دارد؛ اشتراک، اجتماع و زیرمجموعه درست را پیدا کن تا صندوق‌ها باز شوند.',
+        2: 'محور اعداد حقیقی در مه گنگ فرو رفته؛ قدرمطلق و ریشه درست را بگو تا مه کنار برود.',
+        3: 'دادگاه هندسه با استدلال و اثبات حکم می‌دهد؛ هم‌نهشتی و تشابه درست را ثابت کن تا حکم صادر شود.',
+        4: 'موتخانهٔ توان و ریشه با نماد علمی سوخت می‌گیرد؛ توان و جذر درست را بگذار تا موتور روشن شود.',
+        5: 'کارگاه عبارت‌های جبری اتحادها را می‌سازد؛ تجزیه و ساده‌سازی درست را انجام کن تا چرخ‌دنده‌ها جفت شوند.',
+        6: 'رصدخانهٔ خط‌ها شیب و عرض از مبدأ را می‌طلبد؛ معادله و نقطه تقاطع درست را پیدا کن تا ستاره‌ها ردیف شوند.',
+        7: 'کتابخانهٔ عبارت‌های گویا کسرها را ساده می‌کند؛ دامنه و ساده‌شده درست را بگو تا قفسه‌ها مرتب شوند.',
+        8: 'انبار حجم و مساحت کره و مخروط و استوانه را نگه می‌دارد؛ اندازه درست را حساب کن تا انبار مهر شود.',
       };
       return stories[chapter] ?? 'ماجراجویی فصل را با حل مسئله‌ها پیش ببر.';
     }

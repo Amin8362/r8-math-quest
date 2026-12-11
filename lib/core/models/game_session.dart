@@ -1,3 +1,4 @@
+import '../math/answer_normalizer.dart';
 import 'grade_level.dart';
 import 'math_question.dart';
 
@@ -7,7 +8,6 @@ class GameSession {
   final int grade;
   final MathTopic? topic;
   final int targetScore;
-
   int score;
   int combo;
   int maxCombo;
@@ -49,18 +49,22 @@ class GameSession {
   bool submitAnswer(MathQuestion question, String userAnswer) {
     if (phase != GamePhase.playing) return false;
 
-    final isCorrect = userAnswer.trim() == question.correctAnswer.trim();
+    final userN = AnswerNormalizer.normalize(userAnswer);
+    final accepts = question.accept.isEmpty
+        ? <String>[question.correctAnswer]
+        : question.accept;
+    final isCorrect =
+        accepts.any((a) => AnswerNormalizer.normalize(a) == userN);
+
     if (isCorrect) {
       combo += 1;
       if (combo > maxCombo) maxCombo = combo;
       correctCount += 1;
       score += 10 * multiplier * question.difficulty;
-
       final currentWeak = weakTopics[question.topic] ?? 0;
       if (currentWeak > 0) {
         weakTopics[question.topic] = currentWeak - 1;
       }
-
       if (score >= targetScore) {
         phase = GamePhase.levelCleared;
       }
@@ -70,7 +74,6 @@ class GameSession {
       wrongCount += 1;
       lives -= 1;
       weakTopics[question.topic] = (weakTopics[question.topic] ?? 0) + 1;
-
       if (lives <= 0) {
         lives = 0;
         phase = GamePhase.gameOver;

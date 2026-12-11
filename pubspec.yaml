@@ -1,7 +1,7 @@
 name: r8_math_quest
-description: R8Force math quest from grade 1 to 12 with story stages, arcade play and procedural WAV audio.
+description: R8Force math quest grade 1-12 with story stages, arcade play, JSON question banks and procedural WAV audio.
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -18,3 +18,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/questions/

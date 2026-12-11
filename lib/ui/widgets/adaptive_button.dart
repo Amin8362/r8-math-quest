@@ -53,7 +53,9 @@ class _AdaptiveButtonState extends State<AdaptiveButton> {
     final baseColor = widget.color ??
         (widget.isSecondary ? tokens.surfaceColor : tokens.accentColor);
     final lipColor = widget.shadowColor ??
-        (widget.isSecondary ? tokens.borderColor : tokens.accentShadowColor);
+        (widget.isSecondary
+            ? tokens.borderColor
+            : tokens.accentShadowColor);
 
     final depth = isDisabled ? 0.0 : tokens.buttonElevationDepth;
     final currentOffset = _isPressed ? depth : 0.0;
@@ -70,26 +72,26 @@ class _AdaptiveButtonState extends State<AdaptiveButton> {
           child: ClipRRect(
             borderRadius: radius,
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 140),
                 padding: widget.padding,
                 decoration: BoxDecoration(
                   color: widget.isSecondary
                       ? baseColor
-                      : baseColor.withValues(alpha: _isPressed ? 0.35 : 0.22),
+                      : baseColor.withValues(alpha: _isPressed ? 0.34 : 0.18),
                   borderRadius: radius,
                   border: Border.all(
                     color: widget.isSecondary
-                        ? tokens.borderColor
-                        : baseColor.withValues(alpha: 0.75),
-                    width: 1.2,
+                        ? tokens.borderColor.withValues(alpha: 0.7)
+                        : baseColor.withValues(alpha: 0.9),
+                    width: 1.3,
                   ),
                   boxShadow: widget.isSecondary
                       ? null
                       : [
                           BoxShadow(
-                            color: baseColor.withValues(alpha: 0.25),
+                            color: baseColor.withValues(alpha: 0.3),
                             blurRadius: 16,
                             spreadRadius: -2,
                           ),
@@ -97,7 +99,9 @@ class _AdaptiveButtonState extends State<AdaptiveButton> {
                 ),
                 child: DefaultTextStyle.merge(
                   style: TextStyle(
-                    color: tokens.textColor,
+                    color: isDisabled
+                        ? tokens.mutedTextColor
+                        : tokens.textColor,
                     fontWeight: FontWeight.w600,
                   ),
                   child: Center(child: widget.child),
@@ -121,7 +125,9 @@ class _AdaptiveButtonState extends State<AdaptiveButton> {
           transform: Matrix4.translationValues(0, currentOffset, 0),
           padding: widget.padding,
           decoration: BoxDecoration(
-            color: isDisabled ? baseColor.withValues(alpha: 0.5) : baseColor,
+            color: isDisabled
+                ? baseColor.withValues(alpha: 0.45)
+                : baseColor,
             borderRadius: radius,
             border: widget.isSecondary
                 ? Border.all(color: tokens.borderColor, width: 1.8)

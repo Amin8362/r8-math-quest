@@ -1,0 +1,600 @@
+{
+  "subject": "ریاضی",
+  "grade": 9,
+  "grade_title": "پایه نهم متوسطه اول",
+  "description": "سوالات اصلی و آموزشی بر اساس سرفصل‌های رسمی کتاب ریاضی نهم، با الگوی سوالات واقعی امتحانی",
+  "chapters": [
+    {
+      "chapter": 1,
+      "title": "مجموعه‌ها",
+      "questions": [
+        {
+          "id": "9-1-01",
+          "type": "multiple_choice",
+          "question": "اگر A = {۱, ۲, ۳, ۴} و B = {۳, ۴, ۵, ۶} باشد، A ∩ B کدام است؟",
+          "options": ["{۱, ۲, ۳, ۴, ۵, ۶}", "{۳, ۴}", "{۱, ۲}", "∅"],
+          "answer": "{۳, ۴}",
+          "explanation": "اشتراک دو مجموعه، اعضایی است که در هر دو مجموعه مشترک باشند.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-1-02",
+          "type": "short_answer",
+          "question": "اگر A = {a, b, c} باشد، تعداد زیرمجموعه‌های A چقدر است؟",
+          "answer": "۸",
+          "explanation": "تعداد زیرمجموعه‌های یک مجموعه n عضوی برابر ۲ⁿ است. ۲³ = ۸",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-1-03",
+          "type": "multiple_choice",
+          "question": "کدام گزینه نمایش درست مجموعه اعداد زوج مثبت کوچک‌تر از ۱۰ است؟",
+          "options": ["{۲, ۴, ۶, ۸}", "{۰, ۲, ۴, ۶, ۸}", "{۱, ۳, ۵, ۷, ۹}", "{۲, ۴, ۶, ۸, ۱۰}"],
+          "answer": "{۲, ۴, ۶, ۸}",
+          "explanation": "اعداد زوج مثبت کوچک‌تر از ۱۰ عبارتند از ۲، ۴، ۶ و ۸.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-1-04",
+          "type": "true_false",
+          "question": "مجموعه تهی زیرمجموعه هر مجموعه‌ای است.",
+          "answer": true,
+          "explanation": "این یکی از ویژگی‌های مجموعه تهی است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-1-05",
+          "type": "short_answer",
+          "question": "اگر A = {۱, ۲, ۳} و B = {۲, ۳, ۴} باشد، A ∪ B را بنویسید.",
+          "answer": "{۱, ۲, ۳, ۴}",
+          "explanation": "اجتماع دو مجموعه شامل همه اعضای هر دو مجموعه بدون تکرار است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-1-06",
+          "type": "multiple_choice",
+          "question": "اگر از مجموعه {۱, ۲, ۳, ۴, ۵} به تصادف یک عضو انتخاب کنیم، احتمال انتخاب عدد فرد چقدر است؟",
+          "options": ["۱/۵", "۲/۵", "۳/۵", "۴/۵"],
+          "answer": "۳/۵",
+          "explanation": "اعداد فرد: ۱، ۳، ۵ (سه عضو از پنج عضو).",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-1-07",
+          "type": "short_answer",
+          "question": "تفاضل A − B را اگر A = {a, b, c, d} و B = {b, d, e} باشد بنویسید.",
+          "answer": "{a, c}",
+          "explanation": "اعضایی از A که در B نیستند.",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-1-08",
+          "type": "multiple_choice",
+          "question": "دو مجموعه A و B مساوی‌اند اگر و فقط اگر:",
+          "options": ["A ⊂ B", "B ⊂ A", "A ⊂ B و B ⊂ A", "A ∩ B = ∅"],
+          "answer": "A ⊂ B و B ⊂ A",
+          "explanation": "دو مجموعه مساوی هستند وقتی هر کدام زیرمجموعه دیگری باشد.",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "title": "عددهای حقیقی",
+      "questions": [
+        {
+          "id": "9-2-01",
+          "type": "multiple_choice",
+          "question": "کدام عدد گنگ است؟",
+          "options": ["۳/۴", "√۹", "√۷", "۰٫۲۵"],
+          "answer": "√۷",
+          "explanation": "√۷ را نمی‌توان به صورت کسر نوشت و عدد گنگ است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-2-02",
+          "type": "short_answer",
+          "question": "قدر مطلق عدد −۸٫۵ چقدر است؟",
+          "answer": "۸٫۵",
+          "explanation": "قدر مطلق هر عدد منفی، مثبت همان عدد است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-2-03",
+          "type": "true_false",
+          "question": "هر عدد گویا یک عدد حقیقی است.",
+          "answer": true,
+          "explanation": "مجموعه اعداد گویا زیرمجموعه اعداد حقیقی است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-2-04",
+          "type": "multiple_choice",
+          "question": "حاصل |−۳| + |۵| − |−۲| کدام است؟",
+          "options": ["۶", "۱۰", "۰", "۴"],
+          "answer": "۶",
+          "explanation": "۳ + ۵ − ۲ = ۶",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-2-05",
+          "type": "short_answer",
+          "question": "عدد √۲ را بین دو عدد گویای متوالی با دقت یک رقم اعشار پیدا کنید.",
+          "answer": "بین ۱٫۴ و ۱٫۵",
+          "explanation": "۱٫۴² = ۱٫۹۶ و ۱٫۵² = ۲٫۲۵ پس √۲ بین این دو قرار دارد.",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-2-06",
+          "type": "multiple_choice",
+          "question": "کدام گزینه درست است؟",
+          "options": ["√۴ = ±۲", "√۴ = ۲", "√۴ = −۲", "√۴ = ۴"],
+          "answer": "√۴ = ۲",
+          "explanation": "علامت √ نشان‌دهنده ریشه دوم اصلی (غیرمنفی) است.",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-2-07",
+          "type": "short_answer",
+          "question": "فاصله عدد −۳ از عدد ۵ روی محور اعداد چقدر است؟",
+          "answer": "۸",
+          "explanation": "فاصله دو عدد برابر قدرمطلق تفاضل آن‌هاست: |−۳ − ۵| = ۸",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-2-08",
+          "type": "multiple_choice",
+          "question": "کدام عدد بین √۱۰ و √۱۵ قرار دارد؟",
+          "options": ["۳", "۴", "۳٫۵", "۲٫۵"],
+          "answer": "۳٫۵",
+          "explanation": "√۹=۳ ، √۱۶=۴ ، √۱۰≈۳٫۱۶ و √۱۵≈۳٫۸۷ پس ۳٫۵ بین آن‌هاست.",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "chapter": 3,
+      "title": "استدلال و اثبات در هندسه",
+      "questions": [
+        {
+          "id": "9-3-01",
+          "type": "multiple_choice",
+          "question": "کدام حالت برای هم‌نهشتی دو مثلث کافی است؟",
+          "options": ["ض‌ض‌ض", "ز‌ز‌ز", "ض‌ز‌ز", "همه موارد"],
+          "answer": "ض‌ض‌ض",
+          "explanation": "سه ضلع مساوی (ض‌ض‌ض) یکی از حالات اصلی هم‌نهشتی است. ز‌ز‌ز به تنهایی کافی نیست.",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-3-02",
+          "type": "short_answer",
+          "question": "در مثلث متساوی‌الساقین، زاویه‌های مجاور به قاعده چگونه هستند؟",
+          "answer": "با هم مساوی‌اند",
+          "explanation": "این ویژگی مهم مثلث متساوی‌الساقین است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-3-03",
+          "type": "true_false",
+          "question": "دو مثلث متشابه لزوماً هم‌نهشت هستند.",
+          "answer": false,
+          "explanation": "مثلث‌های متشابه زاویه‌های مساوی دارند ولی اضلاع متناسب‌اند، نه لزوماً مساوی.",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-3-04",
+          "type": "multiple_choice",
+          "question": "اگر دو مثلث در دو زاویه مساوی باشند، آن‌گاه:",
+          "options": ["هم‌نهشت‌اند", "متشابه‌اند", "متساوی‌الاضلاع‌اند", "قائم‌الزاویه‌اند"],
+          "answer": "متشابه‌اند",
+          "explanation": "داشتن دو زاویه مساوی به معنای متشابه بودن است (ز‌ز).",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-3-05",
+          "type": "short_answer",
+          "question": "در مثلث قائم‌الزاویه، مربع وتر برابر است با ...",
+          "answer": "مجموع مربعات دو ضلع دیگر",
+          "explanation": "رابطه فیثاغورس.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-3-06",
+          "type": "multiple_choice",
+          "question": "کدام گزینه یک استدلال استقرایی است؟",
+          "options": [
+            "چون همه انسان‌ها فانی‌اند و سقراط انسان است، پس سقراط فانی است",
+            "چند مثال می‌بینیم و نتیجه کلی می‌گیریم",
+            "از کلی به جزئی می‌رسیم",
+            "هیچ‌کدام"
+          ],
+          "answer": "چند مثال می‌بینیم و نتیجه کلی می‌گیریم",
+          "explanation": "استدلال استقرایی از جزئی به کلی است.",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-3-07",
+          "type": "short_answer",
+          "question": "دو مثلث که در سه زاویه مساوی باشند چه رابطه‌ای دارند؟",
+          "answer": "متشابه‌اند",
+          "explanation": "داشتن سه زاویه مساوی به معنای متشابه بودن است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-3-08",
+          "type": "multiple_choice",
+          "question": "در مثلث قائم‌الزاویه با اضلاع قائم ۳ و ۴، وتر چقدر است؟",
+          "options": ["۵", "۶", "۷", "۱۲"],
+          "answer": "۵",
+          "explanation": "۳² + ۴² = ۵²",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "title": "توان و ریشه",
+      "questions": [
+        {
+          "id": "9-4-01",
+          "type": "short_answer",
+          "question": "حاصل ۲⁻³ را بنویسید.",
+          "answer": "۱/۸",
+          "explanation": "توان منفی یعنی یک روی پایه با توان مثبت: ۱/۲³ = ۱/۸",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-4-02",
+          "type": "multiple_choice",
+          "question": "حاصل (۳²)³ کدام است؟",
+          "options": ["۳⁵", "۳⁶", "۹³", "۶³"],
+          "answer": "۳⁶",
+          "explanation": "توان‌ها در هم ضرب می‌شوند: ۳^(۲×۳) = ۳⁶",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-4-03",
+          "type": "short_answer",
+          "question": "√۵۰ را ساده کنید.",
+          "answer": "۵√۲",
+          "explanation": "۵۰ = ۲۵ × ۲ و √۲۵ = ۵ پس ۵√۲",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-4-04",
+          "type": "multiple_choice",
+          "question": "کدام گزینه برابر با ۳ × ۱۰⁴ است؟",
+          "options": ["۳۰۰۰", "۳۰۰۰۰", "۳۰۰", "۳۰۰۰۰۰"],
+          "answer": "۳۰۰۰۰",
+          "explanation": "۱۰⁴ = ۱۰۰۰۰ پس ۳ × ۱۰۰۰۰ = ۳۰۰۰۰",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-4-05",
+          "type": "true_false",
+          "question": "√(a² + b²) همیشه برابر a + b است.",
+          "answer": false,
+          "explanation": "این تساوی درست نیست. مثلاً √(۳² + ۴²) = ۵ ولی ۳+۴=۷",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-4-06",
+          "type": "short_answer",
+          "question": "حاصل √۱۲ + √۲۷ را ساده کنید.",
+          "answer": "۵√۳",
+          "explanation": "√۱۲ = ۲√۳ و √۲۷ = ۳√۳ پس ۲√۳ + ۳√۳ = ۵√۳",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-4-07",
+          "type": "multiple_choice",
+          "question": "حاصل ۵³ ÷ ۵⁻² کدام است؟",
+          "options": ["۵", "۵⁵", "۵¹", "۱/۵"],
+          "answer": "۵⁵",
+          "explanation": "در تقسیم، توان‌ها کم می‌شوند: ۵^(۳ − (−۲)) = ۵⁵",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-4-08",
+          "type": "short_answer",
+          "question": "عدد ۰٫۰۰۰۳۶ را به نماد علمی بنویسید.",
+          "answer": "۳٫۶ × ۱۰⁻⁴",
+          "explanation": "ممیز را ۴ رقم به راست می‌بریم.",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "chapter": 5,
+      "title": "عبارت‌های جبری",
+      "questions": [
+        {
+          "id": "9-5-01",
+          "type": "short_answer",
+          "question": "عبارت (x + ۳)(x − ۳) را ساده کنید.",
+          "answer": "x² − ۹",
+          "explanation": "اتحاد مزدوج.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-5-02",
+          "type": "multiple_choice",
+          "question": "حاصل (a + b)² کدام است؟",
+          "options": ["a² + b²", "a² + ۲ab + b²", "a² − ۲ab + b²", "a² + ab + b²"],
+          "answer": "a² + ۲ab + b²",
+          "explanation": "اتحاد مربع مجموع.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-5-03",
+          "type": "short_answer",
+          "question": "معادله ۲x − ۵ > ۷ را حل کنید.",
+          "answer": "x > ۶",
+          "explanation": "۲x > ۱۲ → x > ۶",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-5-04",
+          "type": "multiple_choice",
+          "question": "تجزیه عبارت x² − ۵x + ۶ کدام است؟",
+          "options": ["(x−۲)(x−۳)", "(x−۱)(x−۶)", "(x+۲)(x+۳)", "(x−۲)(x+۳)"],
+          "answer": "(x−۲)(x−۳)",
+          "explanation": "دو عددی که جمع‌شان ۵ و ضرب‌شان ۶ باشد: ۲ و ۳.",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-5-05",
+          "type": "true_false",
+          "question": "اتحاد (a − b)² = a² − ۲ab + b² درست است.",
+          "answer": true,
+          "explanation": "این اتحاد مربع تفاضل است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-5-06",
+          "type": "short_answer",
+          "question": "اگر x = ۲ باشد، مقدار عبارت x² − ۳x + ۱ را پیدا کنید.",
+          "answer": "−۱",
+          "explanation": "۴ − ۶ + ۱ = −۱",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-5-07",
+          "type": "multiple_choice",
+          "question": "کدام گزینه جواب نامعادله −۳x ≤ ۹ است؟",
+          "options": ["x ≤ −۳", "x ≥ −۳", "x ≤ ۳", "x ≥ ۳"],
+          "answer": "x ≥ −۳",
+          "explanation": "وقتی دو طرف را بر عدد منفی تقسیم می‌کنیم، جهت نامساوی عوض می‌شود.",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-5-08",
+          "type": "short_answer",
+          "question": "عبارت ۲x(x − ۴) + ۳(x − ۴) را فاکتورگیری کنید.",
+          "answer": "(x − ۴)(۲x + ۳)",
+          "explanation": "عامل مشترک (x − ۴) را بیرون می‌کشیم.",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "chapter": 6,
+      "title": "خط و معادله‌های خطی",
+      "questions": [
+        {
+          "id": "9-6-01",
+          "type": "short_answer",
+          "question": "شیب خطی که از نقاط (۱, ۲) و (۳, ۶) می‌گذرد چقدر است؟",
+          "answer": "۲",
+          "explanation": "شیب = (۶−۲)/(۳−۱) = ۴/۲ = ۲",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-6-02",
+          "type": "multiple_choice",
+          "question": "معادله خطی که شیب آن ۳ و عرض از مبدأ آن −۲ باشد کدام است؟",
+          "options": ["y = ۳x − ۲", "y = −۳x + ۲", "y = ۳x + ۲", "y = −۲x + ۳"],
+          "answer": "y = ۳x − ۲",
+          "explanation": "فرم شیب-عرض از مبدأ: y = mx + b",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-6-03",
+          "type": "true_false",
+          "question": "دو خط با شیب‌های مساوی موازی‌اند.",
+          "answer": true,
+          "explanation": "اگر شیب دو خط برابر باشد، آن‌ها موازی هستند (یا منطبق).",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-6-04",
+          "type": "short_answer",
+          "question": "جواب دستگاه معادلات {x + y = ۵ ، x − y = ۱} را پیدا کنید.",
+          "answer": "x = ۳ ، y = ۲",
+          "explanation": "با جمع دو معادله: ۲x = ۶ → x=۳ سپس y=۲",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-6-05",
+          "type": "multiple_choice",
+          "question": "عرض از مبدأ خط y = −۲x + ۵ کدام است؟",
+          "options": ["−۲", "۵", "۲", "−۵"],
+          "answer": "۵",
+          "explanation": "عرض از مبدأ همان مقدار b در y = mx + b است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-6-06",
+          "type": "short_answer",
+          "question": "معادله خطی که از نقطه (۰, ۴) بگذرد و شیب آن −۱ باشد را بنویسید.",
+          "answer": "y = −x + ۴",
+          "explanation": "عرض از مبدأ ۴ و شیب −۱ است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-6-07",
+          "type": "multiple_choice",
+          "question": "اگر دو خط بر هم عمود باشند، حاصل‌ضرب شیب‌های آن‌ها چقدر است؟",
+          "options": ["۱", "۰", "−۱", "۲"],
+          "answer": "−۱",
+          "explanation": "شرط عمود بودن دو خط غیرعمودی: m₁ × m₂ = −۱",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-6-08",
+          "type": "short_answer",
+          "question": "نقطه تقاطع دو خط y = ۲x + ۱ و y = −x + ۴ را پیدا کنید.",
+          "answer": "(۱, ۳)",
+          "explanation": "۲x + ۱ = −x + ۴ → ۳x = ۳ → x=۱ سپس y=۳",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "chapter": 7,
+      "title": "عبارت‌های گویا",
+      "questions": [
+        {
+          "id": "9-7-01",
+          "type": "short_answer",
+          "question": "عبارت (x² − ۹)/(x − ۳) را ساده کنید (x ≠ ۳).",
+          "answer": "x + ۳",
+          "explanation": "صورت را تجزیه می‌کنیم: (x−۳)(x+۳)/(x−۳) = x+۳",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-7-02",
+          "type": "multiple_choice",
+          "question": "دامنه تعریف عبارت ۱/(x − ۲) کدام است؟",
+          "options": ["همه اعداد حقیقی", "x ≠ ۲", "x > ۲", "x < ۲"],
+          "answer": "x ≠ ۲",
+          "explanation": "مخرج نباید صفر شود.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-7-03",
+          "type": "short_answer",
+          "question": "حاصل (۲/x) + (۳/x) را بنویسید.",
+          "answer": "۵/x",
+          "explanation": "مخرج مشترک است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-7-04",
+          "type": "multiple_choice",
+          "question": "کدام گزینه ساده‌شده عبارت (x² − ۴)/(x + ۲) است؟",
+          "options": ["x − ۲", "x + ۲", "x² − ۲", "x − ۴"],
+          "answer": "x − ۲",
+          "explanation": "(x−۲)(x+۲)/(x+۲) = x−۲",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-7-05",
+          "type": "true_false",
+          "question": "عبارت گویا کسری است که صورت و مخرج آن چندجمله‌ای باشند.",
+          "answer": true,
+          "explanation": "تعریف عبارت گویا همین است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-7-06",
+          "type": "short_answer",
+          "question": "حاصل (۳/a) × (a²/۶) را ساده کنید.",
+          "answer": "a/۲",
+          "explanation": "۳a² / ۶a = a/۲",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-7-07",
+          "type": "multiple_choice",
+          "question": "اگر x ≠ ۰ باشد، حاصل (x/۲) ÷ (x/۴) کدام است؟",
+          "options": ["۱/۲", "۲", "۱/۸", "۸"],
+          "answer": "۲",
+          "explanation": "(x/۲) × (۴/x) = ۴/۲ = ۲",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-7-08",
+          "type": "short_answer",
+          "question": "عبارت (۲x + ۶)/(x + ۳) را ساده کنید.",
+          "answer": "۲",
+          "explanation": "۲(x+۳)/(x+۳) = ۲",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "chapter": 8,
+      "title": "حجم و مساحت",
+      "questions": [
+        {
+          "id": "9-8-01",
+          "type": "short_answer",
+          "question": "حجم مکعبی که ضلع آن ۵ سانتی‌متر است چقدر است؟",
+          "answer": "۱۲۵ سانتی‌متر مکعب",
+          "explanation": "حجم مکعب = a³ = ۱۲۵",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-8-02",
+          "type": "multiple_choice",
+          "question": "مساحت جانبی استوانه‌ای با شعاع ۳ و ارتفاع ۱۰ چقدر است؟ (π را ۳ در نظر بگیرید)",
+          "options": ["۹۰", "۱۸۰", "۶۰", "۱۲۰"],
+          "answer": "۱۸۰",
+          "explanation": "مساحت جانبی = ۲πrh = ۲×۳×۳×۱۰ = ۱۸۰",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-8-03",
+          "type": "true_false",
+          "question": "حجم کره برابر (۴/۳)πr³ است.",
+          "answer": true,
+          "explanation": "این فرمول استاندارد حجم کره است.",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-8-04",
+          "type": "short_answer",
+          "question": "مساحت کل مکعبی به ضلع ۴ سانتی‌متر را حساب کنید.",
+          "answer": "۹۶ سانتی‌متر مربع",
+          "explanation": "۶ × a² = ۶ × ۱۶ = ۹۶",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-8-05",
+          "type": "multiple_choice",
+          "question": "حجم مخروطی با شعاع قاعده ۳ و ارتفاع ۴ چقدر است؟ (π=۳)",
+          "options": ["۱۲", "۳۶", "۱۸", "۲۴"],
+          "answer": "۳۶",
+          "explanation": "حجم مخروط = (۱/۳)πr²h = (۱/۳)×۳×۹×۴ = ۳۶",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-8-06",
+          "type": "short_answer",
+          "question": "مساحت دایره‌ای به شعاع ۷ را با π=۳٫۱۴ حساب کنید.",
+          "answer": "۱۵۳٫۸۶",
+          "explanation": "πr² = ۳٫۱۴ × ۴۹ = ۱۵۳٫۸۶",
+          "difficulty": "medium"
+        },
+        {
+          "id": "9-8-07",
+          "type": "multiple_choice",
+          "question": "اگر ابعاد یک مکعب‌مستطیل ۳، ۴ و ۵ باشد، حجم آن چقدر است؟",
+          "options": ["۱۲", "۶۰", "۳۰", "۲۰"],
+          "answer": "۶۰",
+          "explanation": "حجم = طول × عرض × ارتفاع = ۳×۴×۵=۶۰",
+          "difficulty": "easy"
+        },
+        {
+          "id": "9-8-08",
+          "type": "short_answer",
+          "question": "مساحت جانبی مکعبی به ضلع ۶ سانتی‌متر چقدر است؟",
+          "answer": "۱۴۴ سانتی‌متر مربع",
+          "explanation": "۴ × a² = ۴ × ۳۶ = ۱۴۴",
+          "difficulty": "easy"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import 'dart:math';
 import '../models/grade_level.dart';
 import '../models/math_question.dart';
-import 'question_bank.dart';
+import 'json_question_repository.dart';
 
 class QuestionGenerator {
   final Random _rng;
@@ -13,10 +13,10 @@ class QuestionGenerator {
     MathTopic? topic,
     int difficulty = 1,
   }) {
-    final bankCandidates = QuestionBank.forGrade(grade: grade, topic: topic);
-    if (bankCandidates.isNotEmpty && _rng.nextDouble() < 0.65) {
-      final entry = bankCandidates[_rng.nextInt(bankCandidates.length)];
-      return entry.toMathQuestion('bank_${grade}_${_rng.nextInt(1 << 30)}');
+    // اولویت با بانک JSON رسمی؛ در نبود آن، تولید الگوریتمی.
+    final pool = JsonQuestionRepository.forGradeTopic(grade, topic);
+    if (pool.isNotEmpty && _rng.nextDouble() < 0.7) {
+      return pool[_rng.nextInt(pool.length)];
     }
 
     final gradeInfo = GradeLevel.fromGrade(grade);
@@ -52,29 +52,25 @@ class QuestionGenerator {
     int a;
     int b;
     final isSub = _rng.nextBool();
-
     if (grade <= 1) {
-      a = 2 + _rng.nextInt(8); // 2..9
+      a = 2 + _rng.nextInt(8);
       b = isSub ? 1 + _rng.nextInt(a) : 1 + _rng.nextInt(10 - a);
     } else if (grade <= 2) {
       a = 5 + _rng.nextInt(15);
-      b = isSub ? 1 + _rng.nextInt(a) : 1 + _rng.nextInt(20 - a.clamp(1, 19));
+      b = isSub ? 1 + _rng.nextInt(a) : 1 + _rng.nextInt(10);
     } else {
       final maxVal = grade <= 3 ? 40 + difficulty * 15 : 90 + difficulty * 20;
       a = 12 + _rng.nextInt(maxVal - 12);
       b = 5 + _rng.nextInt(min(a, 50));
     }
-
     final ans = isSub ? (a - b) : (a + b);
     final op = isSub ? '-' : '+';
-
     final distractors = <String>{
       '${ans + 10}',
       '${max(0, ans - 10)}',
       '${ans + 2}',
       '${max(0, ans - 2)}',
     }..remove('$ans');
-
     return MathQuestion(
       id: 'addsub_${_rng.nextInt(1 << 30)}',
       grade: grade,
@@ -84,7 +80,7 @@ class QuestionGenerator {
       choices: _buildChoices('$ans', distractors),
       stepHint: isSub
           ? 'ابتدا دهگان را کم کن و بعد یکان را از باقیمانده کم کن.'
-          : 'ابتدا دهگان‌ها را با هم جمع کن و سپس یکان‌ها را اضافه کن.',
+          : 'ابتدا دهگان‌ها را جمع کن و سپس یکان‌ها را اضافه کن.',
       difficulty: difficulty,
     );
   }
@@ -104,7 +100,6 @@ class QuestionGenerator {
         '${dividend + divisor}',
         '${max(1, dividend - 1)}',
       }..remove('$dividend');
-
       return MathQuestion(
         id: 'div_${_rng.nextInt(1 << 30)}',
         grade: grade,
@@ -116,7 +111,6 @@ class QuestionGenerator {
         difficulty: difficulty,
       );
     }
-
     final n = grade <= 2 ? 1 + _rng.nextInt(20) : 10 + _rng.nextInt(80);
     final ans = n.isEven ? 'زوج' : 'فرد';
     return MathQuestion(
@@ -126,8 +120,7 @@ class QuestionGenerator {
       prompt: 'عدد $n زوج است یا فرد؟',
       correctAnswer: ans,
       choices: ['زوج', 'فرد', 'مضرب ۱۰', 'بخش‌پذیر بر ۵'],
-      stepHint:
-          'به رقم یکان عدد ($n) نگاه کن؛ رقم‌های ۰، ۲، ۴، ۶ و ۸ زوج هستند.',
+      stepHint: 'به رقم یکان نگاه کن؛ ۰،۲،۴،۶،۸ زوج هستند.',
       difficulty: difficulty,
     );
   }
@@ -140,14 +133,12 @@ class QuestionGenerator {
     final h = 2 + _rng.nextInt(6 + difficulty);
     final calcArea = _rng.nextBool();
     final ans = calcArea ? (w * h) : (2 * (w + h));
-
     final distractors = <String>{
       '${w * h}',
       '${2 * (w + h)}',
       '${w + h}',
       '${ans + 4}',
     }..remove('$ans');
-
     return MathQuestion(
       id: 'geo_${_rng.nextInt(1 << 30)}',
       grade: grade,
@@ -158,8 +149,8 @@ class QuestionGenerator {
       correctAnswer: '$ans',
       choices: _buildChoices('$ans', distractors),
       stepHint: calcArea
-          ? 'مساحت مستطیل برابر است با: طول × عرض ($w × $h)'
-          : 'محیط مستطیل برابر است با: (طول + عرض) × ۲',
+          ? 'مساحت = طول × عرض ($w × $h)'
+          : 'محیط = (طول + عرض) × ۲',
       difficulty: difficulty,
     );
   }
@@ -172,14 +163,12 @@ class QuestionGenerator {
     final a = 2 + _rng.nextInt(maxFactor - 1);
     final b = 2 + _rng.nextInt(maxFactor - 1);
     final answer = a * b;
-
     final distractors = <String>{
       '${(a + 1) * b}',
       '${a * (b + 1)}',
       '${max(2, (a - 1) * b)}',
       '${a + b}',
     }..remove('$answer');
-
     return MathQuestion(
       id: 'mul_${_rng.nextInt(1 << 30)}',
       grade: grade,
@@ -187,8 +176,7 @@ class QuestionGenerator {
       prompt: '$a × $b = ?',
       correctAnswer: '$answer',
       choices: _buildChoices('$answer', distractors),
-      stepHint:
-          '$a را $b بار با هم جمع کن (یا از حاصل $a × ${b - 1} شروع کن).',
+      stepHint: '$a را $b بار جمع کن.',
       difficulty: difficulty,
     );
   }
@@ -208,14 +196,12 @@ class QuestionGenerator {
     final isSub = _rng.nextBool();
     final result = isSub ? (a - b) : (a + b);
     final op = isSub ? '-' : '+';
-
     final distractors = <String>{
       '${a + b}',
       '${a - b}',
       '${-result}',
       '${result + 2}',
     }..remove('$result');
-
     return MathQuestion(
       id: 'int_${_rng.nextInt(1 << 30)}',
       grade: grade,
@@ -244,7 +230,6 @@ class QuestionGenerator {
         '${square ~/ 2}',
         '${root * 2}',
       }..remove('$root');
-
       return MathQuestion(
         id: 'rt_${_rng.nextInt(1 << 30)}',
         grade: grade,
@@ -256,21 +241,18 @@ class QuestionGenerator {
         difficulty: difficulty,
       );
     }
-
     final base = 2 + _rng.nextInt(grade <= 7 ? 5 : 8);
     final exp = (grade <= 6 || difficulty == 1) ? 2 : (2 + _rng.nextInt(2));
     int ans = 1;
     for (int i = 0; i < exp; i++) {
       ans *= base;
     }
-
     final distractors = <String>{
       '${base * exp}',
       '${ans + base}',
       '${max(1, ans - base)}',
       '${base * base}',
     }..remove('$ans');
-
     return MathQuestion(
       id: 'pw_${_rng.nextInt(1 << 30)}',
       grade: grade,
@@ -292,14 +274,12 @@ class QuestionGenerator {
     final sub = _rng.nextBool() && c1 > c2;
     final sum = sub ? (c1 - c2) : (c1 + c2);
     final op = sub ? '-' : '+';
-
     final distractors = <String>{
       '${c1 + c2}x',
       '${(c1 - c2).abs()}x',
       '${sum}x²',
       '${sum + 1}x',
     }..remove('${sum}x');
-
     return MathQuestion(
       id: 'alg_${_rng.nextInt(1 << 30)}',
       grade: grade,
@@ -307,7 +287,7 @@ class QuestionGenerator {
       prompt: '${c1}x $op ${c2}x = ?',
       correctAnswer: '${sum}x',
       choices: _buildChoices('${sum}x', distractors),
-      stepHint: 'ضریب‌های جمله متشابه x را با هم ترکیب کن.',
+      stepHint: 'ضریب‌های جمله متشابه x را ترکیب کن.',
       difficulty: difficulty,
     );
   }
@@ -320,14 +300,12 @@ class QuestionGenerator {
     final x = 1 + _rng.nextInt(9);
     final b = 1 + _rng.nextInt(12);
     final rhs = a * x + b;
-
     final distractors = <String>{
       '${x + 1}',
       '${max(1, x - 1)}',
       '${rhs - b}',
       '${(rhs + b) ~/ a}',
     }..remove('$x');
-
     return MathQuestion(
       id: 'eq_${_rng.nextInt(1 << 30)}',
       grade: grade,
@@ -335,7 +313,7 @@ class QuestionGenerator {
       prompt: '${a}x + $b = $rhs   ⇒   x = ?',
       correctAnswer: '$x',
       choices: _buildChoices('$x', distractors),
-      stepHint: 'ابتدا $b را از دو طرف کم کن، سپس حاصل را بر $a تقسیم کن.',
+      stepHint: 'ابتدا $b را از دو طرف کم کن، سپس بر $a تقسیم کن.',
       difficulty: difficulty,
     );
   }
@@ -348,16 +326,13 @@ class QuestionGenerator {
     final b = _rng.nextInt(6);
     final x = 1 + _rng.nextInt(5);
     final y = m * x + b;
-
     final distractors = <String>{
       '${m * x}',
       '${y + m}',
       '${max(0, y - b)}',
       '${m + b + x}',
     }..remove('$y');
-
     final lineExpr = b == 0 ? 'y = ${m}x' : 'y = ${m}x + $b';
-
     return MathQuestion(
       id: 'crd_${_rng.nextInt(1 << 30)}',
       grade: grade,
@@ -365,7 +340,7 @@ class QuestionGenerator {
       prompt: '$lineExpr   (x = $x)   ⇒   y = ?',
       correctAnswer: '$y',
       choices: _buildChoices('$y', distractors),
-      stepHint: 'مقدار x = $x را در ضابطه خط جای‌گذاری کن تا y به‌دست آید.',
+      stepHint: 'x = $x را در ضابطه خط جای‌گذاری کن.',
       difficulty: difficulty,
     );
   }
@@ -373,9 +348,7 @@ class QuestionGenerator {
   List<String> _buildChoices(String correct, Set<String> distractors) {
     final pool = <String>[correct];
     for (final d in distractors) {
-      if (pool.length < 4 && d != correct) {
-        pool.add(d);
-      }
+      if (pool.length < 4 && d != correct) pool.add(d);
     }
     var fallback = 1;
     while (pool.length < 4) {

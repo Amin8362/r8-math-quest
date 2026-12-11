@@ -17,28 +17,52 @@ class JsonChapter {
   });
 }
 
-/// بارگذار بانک JSON. فایل‌های خام (با فاصلهٔ اضافه، answer بولین،
-/// گزینهٔ تکراری و پاسخ چندشکلی) را بدون ویرایش دستی می‌پذیرد.
+/// بارگذار خودکار بانک JSON: هر فایل .json داخل assets/questions/
+/// کشف و بر اساس فیلد "grade" داخل خودش بارگذاری می‌شود.
 class JsonQuestionRepository {
   JsonQuestionRepository._();
-
-  static const Map<int, String> _assets = {
-    4: 'assets/questions/grade_4.json',
-    8: 'assets/questions/grade_8.json',
-  };
 
   static final Map<int, List<MathQuestion>> _byGrade = {};
   static final Map<int, List<JsonChapter>> _chapters = {};
 
   static Future<void> loadAll() async {
-    for (final entry in _assets.entries) {
-      try {
-        final raw = await rootBundle.loadString(entry.value);
-        _ingest(entry.key, jsonDecode(raw));
-      } catch (_) {
-        // فایل نبود/خراب بود: بازی با تولید الگوریتمی ادامه می‌یابد.
+    final paths = <String>{};
+
+    // ۱) کشف خودکار: فهرست واقعی assetهای باندل‌شده
+    try {
+      final bin = await rootBundle.load('AssetManifest.bin');
+      final manifest = AssetManifest.fromBytes(bin);
+      for (final key in manifest.listKeys()) {
+        if (key.startsWith('assets/questions/') && key.endsWith('.json')) {
+          paths.add(key);
+        }
+      }
+    } catch (_) {
+      // در پلتفرم‌هایی که manifest در دسترس نیست، به روش ۲ می‌رویم.
+    }
+
+    // ۲) fallback: قرارداد نام‌گذاری استاندارد
+    if (paths.isEmpty) {
+      for (int g = 1; g <= 12; g++) {
+        paths.add('assets/questions/grade_$g.json');
       }
     }
+
+    final sorted = paths.toList()..sort();
+    for (final path in sorted) {
+      try {
+        final raw = await rootBundle.loadString(path);
+        _ingest(jsonDecode(raw), fallbackGrade: _gradeFromPath(path));
+      } catch (_) {
+        // فایل خراب/ناخوانا: نادیده گرفته می‌شود تا بازی نشکند.
+      }
+    }
+  }
+
+  static int? _gradeFromPath(String path) {
+    final name = path.split('/').last;
+    final m = RegExp(r'(\d+)').firstMatch(name);
+    return m == null ? null : int.tryParse(m.group(1)!);
   }
 
   static List<MathQuestion> forGrade(int grade) =>
@@ -54,7 +78,7 @@ class JsonQuestionRepository {
   static List<JsonChapter> chaptersFor(int grade) =>
       List.unmodifiable(_chapters[grade] ?? const []);
 
-  // ─── پاک‌سازی بازگشتی کلید/مقدار ───
+  // ─── پاک‌سازی بازگشتی کلید/مقدار (فاصله‌های اضافه خروجی PowerShell و…) ───
   static dynamic _clean(dynamic node) {
     if (node is Map) {
       return node.map((k, v) => MapEntry(k.toString().trim(), _clean(v)));
@@ -66,9 +90,12 @@ class JsonQuestionRepository {
 
   static String _s(dynamic v) => v == null ? '' : v.toString().trim();
 
-  static void _ingest(int grade, dynamic rootRaw) {
+  static void _ingest(dynamic rootRaw, {int? fallbackGrade}) {
     final root = _clean(rootRaw);
     if (root is! Map) return;
+    final grade = int.tryParse(_s(root['grade'])) ?? fallbackGrade;
+    if (grade == null) return;
+
     final chaptersRaw = root['chapters'];
     if (chaptersRaw is! List) return;
 
@@ -107,7 +134,7 @@ class JsonQuestionRepository {
       ));
     }
 
-    // استخر پاسخ‌های تشریحی/کسری برای ساخت گزینه‌های انحرافی.
+    // استخر پاسخ‌های تشریحی/کسری برای گزینه‌های انحرافیِ سؤالات تشریحی.
     final prosePool = <String>{};
     for (final r in raws) {
       if (r.type == 'short_answer' &&
@@ -122,9 +149,22 @@ class JsonQuestionRepository {
       if (q != null) converted.add(q);
     }
 
-    _byGrade[grade] = converted;
-    _chapters[grade] = chapters;
+    final existing = _byGrade[grade];
+    if (existing == null) {
+      _byGrade[grade] = converted;
+    } else {
+      existing.addAll(converted);
+    }
+
+    final ch = (_chapters[grade] ??= <JsonChapter>[]);
+    for (final c in chapters) {
+      ch.removeWhere((e) => e.index == c.index);
+      ch.add(c);
+    }
+    ch.sort((a, b) => a.index.compareTo(b.index));
   }
+
+  static int _convertedId = 0;
 
   static MathQuestion? _convert(_Raw r, Set<String> prosePool) {
     if (r.question.isEmpty) return null;
@@ -190,7 +230,9 @@ class JsonQuestionRepository {
     choices.shuffle();
 
     return MathQuestion(
-      id: r.id.isEmpty ? 'json_${r.grade}_${r.chapter}_${convertedId++}' : r.id,
+      id: r.id.isEmpty
+          ? 'json_${r.grade}_${r.chapter}_${_convertedId++}'
+          : r.id,
       grade: r.grade,
       topic: topic,
       prompt: r.question,
@@ -203,13 +245,12 @@ class JsonQuestionRepository {
     );
   }
 
-  static int convertedId = 0;
-
   static List<String> _numericChoices(int n) {
     final set = <int>{n};
-    final cands = [n + 1, n - 1, n + 10, n + 2, n - 10, n * 2];
+    const cands = [1, -1, 10, 2, -10, 20];
     for (final c in cands) {
-      if (c >= 0 && c != n) set.add(c);
+      final v = n + c;
+      if (v >= 0 && v != n) set.add(v);
       if (set.length >= 4) break;
     }
     var pad = 1;
@@ -289,17 +330,20 @@ class JsonQuestionRepository {
       };
       return stories[chapter] ?? 'ماجراجویی فصل را با حل مسئله‌ها پیش ببر.';
     }
-    const stories = {
-      1: 'هستهٔ اعداد صحیح و گویا در تاریکی می‌تپد؛ علامت‌ها و کسرها را درست ترکیب کن تا هسته پایدار شود.',
-      2: 'غربال اراتوستن مانند الک نورانی است؛ عددهای اول را از مرکب جدا کن تا الک درست کار کند.',
-      3: 'تالار چندضلعی‌ها آینه‌های زاویه‌دار دارد؛ مجموع زاویه‌ها را درست بگو تا آینه‌ها هم‌راستا شوند.',
-      4: 'ترازوی جبر با مجهول‌ها قفل شده؛ عبارت را ساده کن و x را بیاب تا ترازو متعادل شود.',
-      5: 'نقشهٔ برداری مسیر گنج را نشان می‌دهد؛ مؤلفه‌ها را درست جمع کن تا مسیر رسم شود.',
-      6: 'مثلث فیثاغورس دروازهٔ مثلث‌هاست؛ وتر و اضلاع را درست حساب کن تا دروازه گشوده شود.',
-      7: 'آتشفشان توان‌ها با ریشه‌ها آرام می‌گیرد؛ توان و جذر درست را بگذار تا گدازه مهار شود.',
-      8: 'رصدخانهٔ آمار داده‌های ستاره‌ها را جمع کرده؛ میانگین و احتمال درست را بگو تا رصد کامل شود.',
-    };
-    return stories[chapter] ?? 'ماجراجویی فصل را با حل مسئله‌ها پیش ببر.';
+    if (grade == 8) {
+      const stories = {
+        1: 'هستهٔ اعداد صحیح و گویا در تاریکی می‌تپد؛ علامت‌ها و کسرها را درست ترکیب کن تا هسته پایدار شود.',
+        2: 'غربال اراتوستن مانند الک نورانی است؛ عددهای اول را از مرکب جدا کن تا الک درست کار کند.',
+        3: 'تالار چندضلعی‌ها آینه‌های زاویه‌دار دارد؛ مجموع زاویه‌ها را درست بگو تا آینه‌ها هم‌راستا شوند.',
+        4: 'ترازوی جبر با مجهول‌ها قفل شده؛ عبارت را ساده کن و x را بیاب تا ترازو متعادل شود.',
+        5: 'نقشهٔ برداری مسیر گنج را نشان می‌دهد؛ مؤلفه‌ها را درست جمع کن تا مسیر رسم شود.',
+        6: 'مثلث فیثاغورس دروازهٔ مثلث‌هاست؛ وتر و اضلاع را درست حساب کن تا دروازه گشوده شود.',
+        7: 'آتشفشان توان‌ها با ریشه‌ها آرام می‌گیرد؛ توان و جذر درست را بگذار تا گدازه مهار شود.',
+        8: 'رصدخانهٔ آمار داده‌های ستاره‌ها را جمع کرده؛ میانگین و احتمال درست را بگو تا رصد کامل شود.',
+      };
+      return stories[chapter] ?? 'ماجراجویی فصل را با حل مسئله‌ها پیش ببر.';
+    }
+    return 'فصل $chapter پایه $grade: با حل مسئله‌ها، داستان این فصل را پیش ببر.';
   }
 }
 

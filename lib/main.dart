@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'core/math/json_question_repository.dart';
 import 'core/theme/game_theme_tokens.dart';
 import 'ui/screens/home_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await JsonQuestionRepository.loadAll();
   runApp(const R8MathQuestApp());
 }
 
@@ -16,7 +18,7 @@ class R8MathQuestApp extends StatefulWidget {
 }
 
 class _R8MathQuestAppState extends State<R8MathQuestApp> {
-  int _selectedGrade = 1;
+  int _selectedGrade = 4;
 
   void _onGradeChanged(int newGrade) {
     setState(() => _selectedGrade = newGrade);

@@ -29,20 +29,28 @@ class AdaptiveCard extends StatelessWidget {
         color: surface,
         borderRadius: radius,
         border: Border.all(
-          color: border,
-          width: tokens.mode == GameVisualMode.glassModern ? 1.2 : 2.0,
+          color: tokens.mode == GameVisualMode.playful
+              ? border
+              : border.withValues(alpha: 0.85),
+          width: tokens.mode == GameVisualMode.playful ? 2.0 : 1.3,
         ),
         boxShadow: tokens.mode == GameVisualMode.playful
             ? [
-                const BoxShadow(
-                  color: Color(0x140F172A),
-                  offset: Offset(0, 6),
+                BoxShadow(
+                  color: tokens.accentShadowColor.withValues(alpha: 0.18),
+                  offset: const Offset(0, 6),
                   blurRadius: 0,
                 ),
               ]
             : [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.22),
+                  color: tokens.accentColor.withValues(alpha: 0.16),
+                  offset: const Offset(0, 0),
+                  blurRadius: 22,
+                  spreadRadius: -4,
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.35),
                   offset: const Offset(0, 10),
                   blurRadius: 24,
                 ),
@@ -63,7 +71,6 @@ class AdaptiveCard extends StatelessWidget {
         ),
       );
     }
-
     return cardContent;
   }
 }

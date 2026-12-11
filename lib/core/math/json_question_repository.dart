@@ -17,8 +17,9 @@ class JsonChapter {
   });
 }
 
-/// بارگذار خودکار بانک JSON: هر فایل .json داخل assets/questions/
-/// کشف و بر اساس فیلد "grade" داخل خودش بارگذاری می‌شود.
+/// بارگذار بانک JSON بدون وابستگی به AssetManifest (پایدار در همه نسخه‌ها).
+/// فهرست فایل‌ها از index.json تولیدشده در CI خوانده می‌شود؛ در نبود آن،
+/// به قرارداد نام‌گذاری و نام‌های شناخته‌شده برمی‌گردد.
 class JsonQuestionRepository {
   JsonQuestionRepository._();
 
@@ -26,29 +27,38 @@ class JsonQuestionRepository {
   static final Map<int, List<JsonChapter>> _chapters = {};
 
   static Future<void> loadAll() async {
-    final paths = <String>{};
+    final names = <String>{};
 
-    // ۱) کشف خودکار با API فعلی Flutter (loadFromBundle).
+    // ۱) فهرست تولیدشده در زمان بیلد (فقط rootBundle + jsonDecode).
     try {
-      final manifest = await AssetManifest.loadFromBundle(rootBundle);
-      for (final key in manifest.listKeys()) {
-        if (key.startsWith('assets/questions/') && key.endsWith('.json')) {
-          paths.add(key);
+      final idxRaw = await rootBundle.loadString('assets/questions/index.json');
+      final decoded = jsonDecode(idxRaw);
+      if (decoded is List) {
+        for (final e in decoded) {
+          final n = e.toString().trim();
+          if (n.isNotEmpty && n.endsWith('.json') && n != 'index.json') {
+            names.add(n);
+          }
         }
       }
     } catch (_) {
-      // اگر manifest در دسترس نبود، به روش ۲ می‌رویم.
+      // index نبود: به fallback می‌رویم.
     }
 
-    // ۲) fallback: قرارداد نام‌گذاری استاندارد
-    if (paths.isEmpty) {
+    // ۲) fallback: قرارداد نام‌گذاری + نام‌های فعلی مخزن
+    if (names.isEmpty) {
       for (int g = 1; g <= 12; g++) {
-        paths.add('assets/questions/grade_$g.json');
+        names.add('grade_$g.json');
       }
+      names.addAll(const [
+        'پایه چهارم.json',
+        'riazi_paye_8.json',
+        'riazi_paye_9.json',
+      ]);
     }
 
-    final sorted = paths.toList()..sort();
-    for (final path in sorted) {
+    for (final n in names) {
+      final path = 'assets/questions/$n';
       try {
         final raw = await rootBundle.loadString(path);
         _ingest(jsonDecode(raw), fallbackGrade: _gradeFromPath(path));

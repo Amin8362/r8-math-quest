@@ -10,11 +10,7 @@ enum MathTopic {
   coordinateLine,
 }
 
-enum GradeStage {
-  elementary,
-  middleSchool,
-  ninthGrade,
-}
+enum GradeStage { elementary, middleSchool, highSchool }
 
 class StoryStage {
   final int stageNumber;
@@ -50,6 +46,76 @@ class GradeLevel {
   });
 
   static const List<GradeLevel> supportedGrades = [
+    GradeLevel(
+      grade: 1,
+      titleFa: 'پایه اول',
+      subtitleFa: 'جمع و تفریق تا ۱۰ و زوج/فرد',
+      stage: GradeStage.elementary,
+      topics: [MathTopic.additionSubtraction, MathTopic.divisibilityParity],
+      stages: [
+        StoryStage(
+          stageNumber: 1,
+          chapterTitleFa: 'مرحله ۱: کیک‌های علی',
+          storyIntroFa:
+              'علی ۳ کیک دارد و می‌خواهد بیرون برود؛ خواهرش گریه می‌کند. اگر ۱ کیک به او بدهد چند کیک می‌ماند؟',
+          targetScore: 100,
+          preferredTopic: MathTopic.additionSubtraction,
+        ),
+        StoryStage(
+          stageNumber: 2,
+          chapterTitleFa: 'مرحله ۲: مدادهای رنگی',
+          storyIntroFa:
+              'در جامدادی سارا چند مداد رنگی هست؛ با جمع و کم کردن مدادها جادوی رنگ‌ها را کامل کن.',
+          targetScore: 140,
+          preferredTopic: MathTopic.additionSubtraction,
+        ),
+        StoryStage(
+          stageNumber: 3,
+          chapterTitleFa: 'مرحله ۳: فانوس‌های زوج و فرد',
+          storyIntroFa:
+              'فانوس‌های کوچه فقط با عددهای زوج روشن می‌شوند؛ زوج و فرد را تشخیص بده تا کوچه نورانی شود.',
+          targetScore: 180,
+          preferredTopic: MathTopic.divisibilityParity,
+        ),
+      ],
+    ),
+    GradeLevel(
+      grade: 2,
+      titleFa: 'پایه دوم',
+      subtitleFa: 'جمع و تفریق بزرگ‌تر و آشنایی با ضرب',
+      stage: GradeStage.elementary,
+      topics: [
+        MathTopic.additionSubtraction,
+        MathTopic.multiplicationTable,
+        MathTopic.divisibilityParity,
+      ],
+      stages: [
+        StoryStage(
+          stageNumber: 1,
+          chapterTitleFa: 'مرحله ۱: بازارچه دهکده',
+          storyIntroFa:
+              'در بازارچه دهکده باید پول خریدها را جمع کنی و باقی‌مانده را حساب کنی تا فروشنده راضی شود.',
+          targetScore: 120,
+          preferredTopic: MathTopic.additionSubtraction,
+        ),
+        StoryStage(
+          stageNumber: 2,
+          chapterTitleFa: 'مرحله ۲: دسته‌های گل',
+          storyIntroFa:
+              'باغبان گل‌ها را در دسته‌های مساوی می‌چیند؛ با ضرب‌های کوچک تعداد گل‌ها را پیدا کن.',
+          targetScore: 160,
+          preferredTopic: MathTopic.multiplicationTable,
+        ),
+        StoryStage(
+          stageNumber: 3,
+          chapterTitleFa: 'مرحله ۳: پلکان زوج',
+          storyIntroFa:
+              'پلکان جادویی فقط پله‌های زوج را نشان می‌دهد؛ زوج و فرد را بشناس تا بالا برسی.',
+          targetScore: 200,
+          preferredTopic: MathTopic.divisibilityParity,
+        ),
+      ],
+    ),
     GradeLevel(
       grade: 3,
       titleFa: 'پایه سوم',
@@ -239,7 +305,7 @@ class GradeLevel {
       grade: 8,
       titleFa: 'پایه هشتم',
       subtitleFa: 'توان و جذر، عبارت جبری، معادله خطی و مختصات',
-      stage: GradeStage.ninthGrade,
+      stage: GradeStage.middleSchool,
       topics: [
         MathTopic.powersRoots,
         MathTopic.algebraicExpressions,
@@ -277,7 +343,7 @@ class GradeLevel {
       grade: 9,
       titleFa: 'پایه نهم',
       subtitleFa: 'عبارت‌های جبری، معادلات خطی، مختصات و جذر',
-      stage: GradeStage.ninthGrade,
+      stage: GradeStage.middleSchool,
       topics: [
         MathTopic.algebraicExpressions,
         MathTopic.linearEquations,
@@ -307,6 +373,120 @@ class GradeLevel {
           storyIntroFa:
               'در آخرین مرحله، ضابطه خط و مقدار متغیرها را دقیق به دست آور.',
           targetScore: 650,
+          preferredTopic: MathTopic.coordinateLine,
+        ),
+      ],
+    ),
+    GradeLevel(
+      grade: 10,
+      titleFa: 'پایه دهم',
+      subtitleFa: 'توان و ریشه، جبر و معادله خطی',
+      stage: GradeStage.highSchool,
+      topics: [
+        MathTopic.powersRoots,
+        MathTopic.algebraicExpressions,
+        MathTopic.linearEquations,
+        MathTopic.coordinateLine,
+      ],
+      stages: [
+        StoryStage(
+          stageNumber: 1,
+          chapterTitleFa: 'مرحله ۱: آزمایشگاه توان‌ها',
+          storyIntroFa:
+              'هسته انرژی با توان‌ها و ریشه‌های دقیق پایدار می‌ماند؛ آن‌ها را محاسبه کن.',
+          targetScore: 300,
+          preferredTopic: MathTopic.powersRoots,
+        ),
+        StoryStage(
+          stageNumber: 2,
+          chapterTitleFa: 'مرحله ۲: مدار جبری',
+          storyIntroFa:
+              'عبارت‌های جبری مدار را ساده کن تا جریان برقرار شود.',
+          targetScore: 480,
+          preferredTopic: MathTopic.algebraicExpressions,
+        ),
+        StoryStage(
+          stageNumber: 3,
+          chapterTitleFa: 'مرحله ۳: نقشه‌برداری خط',
+          storyIntroFa:
+              'با ضابطه خط و مختصات، مسیر نهایی مدار را رسم کن.',
+          targetScore: 680,
+          preferredTopic: MathTopic.coordinateLine,
+        ),
+      ],
+    ),
+    GradeLevel(
+      grade: 11,
+      titleFa: 'پایه یازدهم',
+      subtitleFa: 'جبر پیشرفته، معادله و مختصات',
+      stage: GradeStage.highSchool,
+      topics: [
+        MathTopic.algebraicExpressions,
+        MathTopic.linearEquations,
+        MathTopic.coordinateLine,
+        MathTopic.powersRoots,
+      ],
+      stages: [
+        StoryStage(
+          stageNumber: 1,
+          chapterTitleFa: 'مرحله ۱: برج عبارت‌ها',
+          storyIntroFa:
+              'هر طبقه برج با یک عبارت جبری قفل شده است؛ ساده‌سازی کن تا بالا بروی.',
+          targetScore: 320,
+          preferredTopic: MathTopic.algebraicExpressions,
+        ),
+        StoryStage(
+          stageNumber: 2,
+          chapterTitleFa: 'مرحله ۲: تالار معادله',
+          storyIntroFa:
+              'مجهول‌ها را در معادله‌های دقیق پیدا کن تا تالار روشن شود.',
+          targetScore: 500,
+          preferredTopic: MathTopic.linearEquations,
+        ),
+        StoryStage(
+          stageNumber: 3,
+          chapterTitleFa: 'مرحله ۳: رصدخانه مختصات',
+          storyIntroFa:
+              'آینه رصدخانه با مختصات دقیق هم‌راستا می‌شود؛ مقدارها را حساب کن.',
+          targetScore: 700,
+          preferredTopic: MathTopic.coordinateLine,
+        ),
+      ],
+    ),
+    GradeLevel(
+      grade: 12,
+      titleFa: 'پایه دوازدهم',
+      subtitleFa: 'جمع‌بندی جبر، معادله، مختصات و توان',
+      stage: GradeStage.highSchool,
+      topics: [
+        MathTopic.algebraicExpressions,
+        MathTopic.linearEquations,
+        MathTopic.coordinateLine,
+        MathTopic.powersRoots,
+      ],
+      stages: [
+        StoryStage(
+          stageNumber: 1,
+          chapterTitleFa: 'مرحله ۱: آزمون نهایی جبر',
+          storyIntroFa:
+              'واپسین آزمون جبر؛ عبارت‌ها را با دقت کامل ساده کن.',
+          targetScore: 340,
+          preferredTopic: MathTopic.algebraicExpressions,
+        ),
+        StoryStage(
+          stageNumber: 2,
+          chapterTitleFa: 'مرحله ۲: معادله‌های سرنوشت',
+          storyIntroFa:
+              'معادله‌های نهایی مسیر را تعیین می‌کنند؛ مجهول را پیدا کن.',
+          targetScore: 520,
+          preferredTopic: MathTopic.linearEquations,
+        ),
+        StoryStage(
+          stageNumber: 3,
+          chapterTitleFa: 'مرحله ۳: قله R8',
+          storyIntroFa:
+              'بر قله R8 بایست؛ ترکیب مختصات و توان، آخرین دروازه را باز می‌کند.',
+          targetScore: 740,
           preferredTopic: MathTopic.coordinateLine,
         ),
       ],

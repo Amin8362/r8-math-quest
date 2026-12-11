@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../core/audio/sound_engine.dart';
 import '../../core/models/grade_level.dart';
 import '../../core/theme/game_theme_tokens.dart';
 import '../widgets/adaptive_button.dart';
 import '../widgets/adaptive_card.dart';
+import '../widgets/circuit_background.dart';
 import 'game_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -20,9 +22,22 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  MathTopic? _selectedTopic;
   int _selectedStageIndex = 0;
+  final ScrollController _scroll = ScrollController();
 
-  String _topicTitleFa(MathTopic topic) {
+  static const Map<int, String> _faGrade = {
+    1: '۱', 2: '۲', 3: '۳', 4: '۴', 5: '۵', 6: '۶',
+    7: '۷', 8: '۸', 9: '۹', 10: '۱۰', 11: '۱۱', 12: '۱۲',
+  };
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  String _topicLabelFa(MathTopic topic) {
     switch (topic) {
       case MathTopic.multiplicationTable:
         return 'جدول ضرب';
@@ -49,229 +64,293 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final tokens = GameThemeTokens.of(context);
     final gradeInfo = GradeLevel.fromGrade(widget.selectedGrade);
-    final safeStageIndex =
-        _selectedStageIndex.clamp(0, gradeInfo.stages.length - 1);
-    final currentStage = gradeInfo.stages[safeStageIndex];
+    final stages = gradeInfo.stages;
+    final stage = stages[_selectedStageIndex.clamp(0, stages.length - 1)];
 
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: tokens.backgroundGradient,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: tokens.backgroundGradient,
+                ),
+              ),
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AdaptiveCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'R8 Math Quest',
-                        textDirection: TextDirection.ltr,
-                        style: TextStyle(
-                          color: tokens.textColor,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${gradeInfo.titleFa} — ${gradeInfo.subtitleFa}',
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(
-                          color: tokens.textColor.withValues(alpha: 0.85),
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: gradeInfo.topics.map((topic) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: tokens.accentColor.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color:
-                                    tokens.borderColor.withValues(alpha: 0.5),
-                              ),
-                            ),
-                            child: Text(
-                              _topicTitleFa(topic),
-                              textDirection: TextDirection.rtl,
-                              style: TextStyle(
-                                color: tokens.textColor,
-                                fontSize: 11.5,
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                AdaptiveCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'انتخاب پایه تحصیلی',
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(
-                          color: tokens.textColor,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: GradeLevel.supportedGrades.map((g) {
-                          final isSelected = g.grade == widget.selectedGrade;
-                          return SizedBox(
-                            width: 98,
-                            child: AdaptiveButton(
-                              isSecondary: !isSelected,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 10,
-                              ),
-                              onPressed: () {
-                                widget.onGradeChanged(g.grade);
-                                setState(() => _selectedStageIndex = 0);
-                              },
-                              child: Text(
-                                g.titleFa,
-                                textDirection: TextDirection.rtl,
+          const Positioned.fill(child: CircuitBackground()),
+          SafeArea(
+            child: RawScrollbar(
+              controller: _scroll,
+              thumbVisibility: true,
+              interactive: true,
+              thickness: 6,
+              radius: const Radius.circular(3),
+              thumbColor: tokens.accentColor.withValues(alpha: 0.55),
+              child: SingleChildScrollView(
+                controller: _scroll,
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AdaptiveCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'R8 Math Quest',
                                 style: TextStyle(
-                                  fontSize: 13,
-                                  color: isSelected
-                                      ? Colors.white
-                                      : tokens.textColor,
+                                  color: tokens.textColor,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
+                              IconButton(
+                                onPressed: () =>
+                                    setState(() => SoundEngine.toggleMute()),
+                                icon: Icon(
+                                  SoundEngine.muted
+                                      ? Icons.volume_off_rounded
+                                      : Icons.volume_up_rounded,
+                                  color: tokens.accentColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${gradeInfo.titleFa} — ${gradeInfo.subtitleFa}',
+                            style: TextStyle(
+                              color: tokens.mutedTextColor,
+                              fontSize: 14,
                             ),
-                          );
-                        }).toList(),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                AdaptiveCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'روند داستانی و مراحل',
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(
-                          color: tokens.textColor,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    ),
+                    const SizedBox(height: 16),
+                    AdaptiveCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'انتخاب پایه تحصیلی',
+                            style: TextStyle(
+                              color: tokens.textColor,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: GradeLevel.supportedGrades.map((g) {
+                              final isSelected =
+                                  g.grade == widget.selectedGrade;
+                              return SizedBox(
+                                width: 56,
+                                child: AdaptiveButton(
+                                  isSecondary: !isSelected,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 10,
+                                  ),
+                                  onPressed: () {
+                                    widget.onGradeChanged(g.grade);
+                                    setState(() {
+                                      _selectedTopic = null;
+                                      _selectedStageIndex = 0;
+                                    });
+                                  },
+                                  child: Text(
+                                    _faGrade[g.grade]!,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : tokens.textColor,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 10),
-                      ...gradeInfo.stages.asMap().entries.map((entry) {
-                        final idx = entry.key;
-                        final st = entry.value;
-                        final selected = idx == safeStageIndex;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: InkWell(
-                            borderRadius:
-                                BorderRadius.circular(tokens.cardRadius * 0.7),
-                            onTap: () =>
-                                setState(() => _selectedStageIndex = idx),
-                            child: Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: selected
-                                    ? tokens.accentColor.withValues(alpha: 0.16)
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(
-                                    tokens.cardRadius * 0.7),
-                                border: Border.all(
-                                  color: selected
-                                      ? tokens.accentColor
-                                      : tokens.borderColor
-                                          .withValues(alpha: 0.5),
+                    ),
+                    const SizedBox(height: 16),
+                    AdaptiveCard(
+                      customBorderColor: tokens.secondaryAccentColor,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'مسئله‌ها — مسیر داستانی',
+                            style: TextStyle(
+                              color: tokens.secondaryAccentColor,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          ...stages.asMap().entries.map((e) {
+                            final idx = e.key;
+                            final st = e.value;
+                            final isSelected = idx == _selectedStageIndex;
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: AdaptiveButton(
+                                isSecondary: !isSelected,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                                onPressed: () =>
+                                    setState(() => _selectedStageIndex = idx),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      st.chapterTitleFa,
+                                      textDirection: TextDirection.rtl,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: isSelected
+                                            ? Colors.white
+                                            : tokens.textColor,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      st.storyIntroFa,
+                                      textDirection: TextDirection.rtl,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: isSelected
+                                            ? Colors.white70
+                                            : tokens.mutedTextColor,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${st.chapterTitleFa} (هدف: ${st.targetScore} امتیاز)',
-                                    textDirection: TextDirection.rtl,
-                                    style: TextStyle(
-                                      color: tokens.textColor,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    st.storyIntroFa,
-                                    textDirection: TextDirection.rtl,
-                                    style: TextStyle(
-                                      color: tokens.textColor
-                                          .withValues(alpha: 0.8),
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    AdaptiveCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'مبحث این دور (اختیاری)',
+                            style: TextStyle(
+                              color: tokens.textColor,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              ChoiceChip(
+                                label: const Text('ترکیبی پایه'),
+                                selected: _selectedTopic == null,
+                                onSelected: (_) =>
+                                    setState(() => _selectedTopic = null),
                               ),
+                              ...gradeInfo.topics.map((t) {
+                                return ChoiceChip(
+                                  label: Text(_topicLabelFa(t)),
+                                  selected: _selectedTopic == t,
+                                  onSelected: (_) =>
+                                      setState(() => _selectedTopic = t),
+                                );
+                              }),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    AdaptiveButton(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => GameScreen(
+                              grade: widget.selectedGrade,
+                              initialTopic: _selectedTopic,
+                              stage: stage,
                             ),
                           ),
                         );
-                      }),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                AdaptiveButton(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => GameScreen(
-                          grade: widget.selectedGrade,
-                          initialTopic: currentStage.preferredTopic,
-                          stage: currentStage,
+                      },
+                      child: const Text(
+                        'شروع بازی',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    );
-                  },
-                  child: Text(
-                    'شروع ${currentStage.chapterTitleFa}',
-                    textDirection: TextDirection.rtl,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
                     ),
-                  ),
+                    const SizedBox(height: 24),
+                    Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tokens.accentColor.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: tokens.accentColor.withValues(alpha: 0.25),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.code_rounded,
+                              size: 16,
+                              color: tokens.secondaryAccentColor,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'طراحی و توسعه: امین شیردلی',
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                color: tokens.mutedTextColor,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

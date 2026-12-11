@@ -35,6 +35,22 @@ jobs:
             flutter create . --platforms=android
           fi
 
+      - name: Index question banks (version-proof asset discovery)
+        run: |
+          mkdir -p assets/questions
+          python3 - <<'PY'
+          import json, os, glob
+          d = 'assets/questions'
+          files = [
+              os.path.basename(p)
+              for p in glob.glob(os.path.join(d, '*.json'))
+              if os.path.basename(p) != 'index.json'
+          ]
+          with open(os.path.join(d, 'index.json'), 'w', encoding='utf-8') as f:
+              json.dump(sorted(files), f, ensure_ascii=False)
+          print('indexed:', sorted(files))
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 

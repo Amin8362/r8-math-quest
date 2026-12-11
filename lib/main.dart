@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'core/theme/game_theme_tokens.dart';
 import 'ui/screens/home_screen.dart';
 
@@ -15,7 +16,7 @@ class R8MathQuestApp extends StatefulWidget {
 }
 
 class _R8MathQuestAppState extends State<R8MathQuestApp> {
-  int _selectedGrade = 4;
+  int _selectedGrade = 1;
 
   void _onGradeChanged(int newGrade) {
     setState(() => _selectedGrade = newGrade);
@@ -32,19 +33,22 @@ class _R8MathQuestAppState extends State<R8MathQuestApp> {
       extensions: [tokens],
     );
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: AnimatedTheme(
-        data: baseTheme,
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeInOutCubic,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: 'R8 Math Quest',
-          theme: baseTheme,
-          home: HomeScreen(
-            selectedGrade: _selectedGrade,
-            onGradeChanged: _onGradeChanged,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: AnimatedTheme(
+          data: baseTheme,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeInOutCubic,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'R8 Math Quest',
+            theme: baseTheme,
+            home: HomeScreen(
+              selectedGrade: _selectedGrade,
+              onGradeChanged: _onGradeChanged,
+            ),
           ),
         ),
       ),

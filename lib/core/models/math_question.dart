@@ -10,6 +10,12 @@ class MathQuestion {
   final String stepHint;
   final int difficulty;
 
+  /// پاسخ‌های پذیرفته‌شدهٔ جایگزین (برای پاسخ‌های چندشکلی بانک JSON).
+  final List<String> accept;
+
+  /// عنوان فصل کتاب (برای حالت داستانی/نمایش منبع).
+  final String? chapterFa;
+
   const MathQuestion({
     required this.id,
     required this.grade,
@@ -19,5 +25,7 @@ class MathQuestion {
     required this.choices,
     required this.stepHint,
     this.difficulty = 1,
+    this.accept = const [],
+    this.chapterFa,
   });
 }
